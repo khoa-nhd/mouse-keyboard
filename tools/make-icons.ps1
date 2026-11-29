@@ -13,11 +13,12 @@ Add-Type -AssemblyName System.Drawing
 
 $ErrorActionPreference = 'Stop'
 
-$accent   = [System.Drawing.Color]::FromArgb(255, 99, 102, 241)   # indigo 500
-$accent2  = [System.Drawing.Color]::FromArgb(255, 139, 92, 246)   # violet 500
-$ink      = [System.Drawing.Color]::FromArgb(255, 49, 46, 129)    # indigo 900
-$slate1   = [System.Drawing.Color]::FromArgb(255, 148, 163, 184)  # slate 400
-$slate2   = [System.Drawing.Color]::FromArgb(255, 100, 116, 139)  # slate 500
+# Neutral greys, matching the black-and-white guide window.
+$accent   = [System.Drawing.Color]::FromArgb(255, 112, 112, 112)  # plate top
+$accent2  = [System.Drawing.Color]::FromArgb(255, 120, 120, 120)  # plate bottom
+$ink      = [System.Drawing.Color]::FromArgb(255, 42, 42, 42)     # pointer
+$slate1   = [System.Drawing.Color]::FromArgb(255, 184, 184, 184)  # tray off, top
+$slate2   = [System.Drawing.Color]::FromArgb(255, 168, 168, 168)  # tray off, bottom
 
 function New-RoundedRect([single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath

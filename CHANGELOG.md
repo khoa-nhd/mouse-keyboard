@@ -3,6 +3,12 @@
 All notable changes to KeyboardMouse are listed here. Format based on
 [Keep a Changelog](https://keepachangelog.com).
 
+## [1.10.2] - 2026-11-29
+
+### Changed
+- The tray icons are grey too, matching the app icon and the guide window:
+  mid grey while mouse mode is on, light grey while it is off.
+
 ## [1.10.1] - 2026-11-29
 
 ### Fixed
