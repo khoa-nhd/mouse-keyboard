@@ -541,6 +541,463 @@ td:first-child { width: 168px; white-space: nowrap; }
   .detail .top { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===================================================================
+   Layout 1 + theme E (Vercel-inspired).
+   What carries the look: absolute black / white, a visible page frame
+   with "+" crosshairs, hairline rules instead of boxes, monospace for
+   meta labels and numbers, pill-shaped controls, and one glowing object
+   (the prism) in the hero. Colour appears only where it means something:
+   the key categories and the pointer state colours.
+   =================================================================== */
+html:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #fafafa;
+  --sidebar: #ffffff;
+  --line: #eaeaea;
+  --line-2: #d4d4d4;
+  --text: #171717;
+  --muted: #5e5e5e;
+  --soft: #8a8a8a;
+  --accent: #171717;
+  --accent-2: #171717;
+  --accent-ink: #ffffff;
+  --accent-soft: #f2f2f2;
+  --ok: #0a7d3e;
+  --ok-soft: #e6f4ec;
+  --warn: #a15c00;
+  --danger: #d9241a;
+  --cap: #ffffff;
+  --cap-edge: #d4d4d4;
+  --shadow: none;
+  --raise: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+  --c-move: #4f5bd5; --c-click: #0f8a4a; --c-layer: #c2560c; --c-jump: #0a7f99;
+  --c-nav: #8a3fd1; --c-edit: #c22c6a; --c-system: #5e5e5e;
+  --radius: 8px;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --cross: #b0b0b0;
+  --grid-line: #efefef;
+  --glow: rgba(0, 0, 0, .06);
+  --prism-top: rgba(0, 0, 0, .78);
+  --prism-bottom: rgba(0, 0, 0, .02);
+  --hover: #f5f5f5;
+}
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --panel: #0a0a0a;
+    --panel-2: #050505;
+    --sidebar: #000000;
+    --line: #1f1f1f;
+    --line-2: #2e2e2e;
+    --text: #ededed;
+    --muted: #a1a1a1;
+    --soft: #737373;
+    --accent: #ededed;
+    --accent-2: #ededed;
+    --accent-ink: #000000;
+    --accent-soft: #1a1a1a;
+    --ok: #45d483;
+    --ok-soft: rgba(69, 212, 131, .12);
+    --warn: #f5b041;
+    --danger: #ff5a4f;
+    --cap: #0f0f0f;
+    --cap-edge: #262626;
+    --raise: 0 8px 30px rgba(0, 0, 0, .6);
+    --c-move: #a8b1ff; --c-click: #6be3a2; --c-layer: #ffb77a; --c-jump: #7fdcf0;
+    --c-nav: #d1a8ff; --c-edit: #ff9cc4; --c-system: #a1a1a1;
+    --cross: #555555;
+    --grid-line: #141414;
+    --glow: rgba(255, 255, 255, .13);
+    --prism-top: rgba(255, 255, 255, .6);
+    --prism-bottom: rgba(255, 255, 255, .03);
+    --hover: #111111;
+  }
+}
+html:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000; --panel: #0a0a0a; --panel-2: #050505; --sidebar: #000000;
+  --line: #1f1f1f; --line-2: #2e2e2e; --text: #ededed; --muted: #a1a1a1; --soft: #737373;
+  --accent: #ededed; --accent-2: #ededed; --accent-ink: #000000; --accent-soft: #1a1a1a;
+  --ok: #45d483; --ok-soft: rgba(69, 212, 131, .12); --warn: #f5b041; --danger: #ff5a4f;
+  --cap: #0f0f0f; --cap-edge: #262626; --raise: 0 8px 30px rgba(0, 0, 0, .6);
+  --c-move: #a8b1ff; --c-click: #6be3a2; --c-layer: #ffb77a; --c-jump: #7fdcf0;
+  --c-nav: #d1a8ff; --c-edit: #ff9cc4; --c-system: #a1a1a1;
+  --cross: #555555; --grid-line: #141414; --glow: rgba(255, 255, 255, .13);
+  --prism-top: rgba(255, 255, 255, .6); --prism-bottom: rgba(255, 255, 255, .03); --hover: #111111;
+}
+
+/* ---------- type ---------- */
+h1, h2, h3 { font-weight: 600; letter-spacing: -.02em; }
+h1 { font-size: 34px; line-height: 1.1; letter-spacing: -.045em; }
+h2 { font-size: 18px; letter-spacing: -.025em; }
+h3 { font-size: 14.5px; letter-spacing: -.01em; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.grow { flex: 1; }
+.link { border: 0; background: none; padding: 0; cursor: pointer; color: var(--muted); font: 500 13px var(--mono); }
+.link:hover { color: var(--text); }
+
+/* ---------- shell: top bar + tabs, one scrolling column ---------- */
+.app { display: flex; flex-direction: column; grid-template-columns: none; height: 100vh; }
+.topbar { flex: none; background: var(--bg); border-bottom: 1px solid var(--line); position: relative; z-index: 20; }
+.bar { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0; }
+.brand img { width: 24px; height: 24px; border-radius: 6px; }
+.brand b { display: inline; font-size: 14.5px; font-weight: 600; letter-spacing: -.02em; }
+.brand span { font: 12px var(--mono); color: var(--soft); }
+
+.status { width: auto; height: 32px; padding: 0 12px; gap: 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line-2);
+  display: inline-flex; align-items: center; white-space: nowrap; }
+.status:hover { border-color: var(--text); }
+.status .dot { width: 8px; height: 8px; }
+.status b { font-size: 12.5px; font-weight: 500; }
+.status small { display: inline; font: 12px var(--mono); color: var(--muted); }
+.status small::before { content: "·"; margin-right: 8px; color: var(--soft); }
+
+.search { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; width: 250px; padding: 0 6px 0 10px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+.search:focus-within { border-color: var(--text); }
+.search > svg { width: 15px; height: 15px; flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); font: 13px inherit; user-select: text; }
+.search input::placeholder { color: var(--muted); }
+.search kbd { height: 20px; min-width: 20px; padding: 0 5px; font-size: 11px; }
+.search-results { position: absolute; top: 40px; right: 0; width: 360px; max-height: 380px; overflow-y: auto; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--raise); }
+.search-results[hidden] { display: none; }
+.search-results button { display: flex; width: 100%; align-items: baseline; gap: 10px; border: 0; background: none; text-align: left;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--text); font-size: 13px; }
+.search-results button small { margin-left: auto; font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
+.search-results button.on, .search-results button:hover { background: var(--hover); }
+.search-results .none { padding: 10px; color: var(--muted); font-size: 13px; }
+
+.power { position: relative; }
+.icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 999px;
+  background: var(--bg); color: var(--text); cursor: pointer; padding: 0; }
+.icon-btn:hover, .icon-btn[aria-expanded="true"] { border-color: var(--text); }
+.icon-btn svg { width: 15px; height: 15px; }
+.menu { position: absolute; right: 0; top: 40px; width: 240px; padding: 6px; background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: 12px; box-shadow: var(--raise); }
+.menu[hidden] { display: none; }
+.menu button { display: flex; width: 100%; align-items: center; gap: 10px; justify-content: flex-start; padding: 8px 10px; border: 0;
+  border-radius: 8px; background: none; color: var(--text); font: 500 13px inherit; cursor: pointer; }
+.menu button:hover { background: var(--hover); color: var(--text); border: 0; }
+.menu button svg { width: 15px; height: 15px; color: var(--muted); }
+.menu .side-shutdown { color: var(--danger); }
+.menu .side-shutdown svg { color: var(--danger); }
+.menu .side-shutdown:hover { color: var(--danger); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.menu-note { padding: 2px 10px 6px; font-size: 12px; color: var(--muted); }
+
+.tabs { display: flex; flex-direction: row; gap: 2px; padding: 0 12px; }
+.tabs button { display: inline-flex; padding: 10px 12px 11px; border: 0; border-radius: 0; background: none; color: var(--muted);
+  font-size: 13.5px; font-weight: 400; border-bottom: 2px solid transparent; margin-bottom: -1px; position: relative; }
+.tabs button:hover { background: none; color: var(--text); }
+.tabs button span { display: inline; position: relative; }
+.tabs button:hover span::before { content: ""; position: absolute; inset: -6px -10px; border-radius: 6px; background: var(--hover); z-index: -1; }
+.tabs button[aria-current="page"] { color: var(--text); border-bottom-color: var(--text); box-shadow: none; background: none; }
+
+main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--bg); }
+.frame { position: relative; max-width: 1120px; min-height: 100%; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; }
+/* "+" crosshairs where the first horizontal rule meets the frame */
+.page-head, .hero { position: relative; }
+.page-head::before, .page-head::after, .hero::before, .hero::after { content: "+"; position: absolute; bottom: -10px; z-index: 3;
+  color: var(--cross); font: 300 18px/1 var(--mono); pointer-events: none; }
+.page-head::before, .hero::before { left: -7px; }
+.page-head::after, .hero::after { right: -7px; }
+.hero { overflow: visible; }
+
+.page { padding: 0; max-width: none; margin: 0; flex: 1 0 auto; animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 0;
+  padding: 34px 32px 26px; border-bottom: 1px solid var(--line); }
+.page-head p { margin-top: 8px; max-width: 620px; }
+.sec { padding: 28px 32px; border-bottom: 1px solid var(--line); }
+.sec:last-child { border-bottom: 0; }
+.section-title { margin: 0 0 16px; align-items: baseline; justify-content: flex-start; }
+.section-title h2::before { content: "// "; color: var(--soft); font: 500 14px var(--mono); }
+.section-title .meta { font: 12px var(--mono); color: var(--soft); }
+.section-title .link { margin-left: auto; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+.foot { display: flex; align-items: center; gap: 16px; padding: 16px 32px; border-top: 1px solid var(--line); font: 12px var(--mono); color: var(--muted); }
+.foot .link { font-size: 12px; }
+
+/* ---------- surfaces & controls ---------- */
+.card, .keymap-group, .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; }
+kbd, .kbd { font: 500 12px/1 var(--mono); color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2); border-bottom-width: 1px; border-radius: 5px; }
+kbd.lg { font-size: 16px; border-radius: 7px; border-bottom-width: 1px; }
+
+.btn { border-radius: 999px; background: var(--panel); border: 1px solid var(--line-2); font-weight: 500; font-size: 13px; padding: 8px 15px; }
+.btn:hover { border-color: var(--text); background: var(--hover); }
+.btn.primary { background: var(--text); color: var(--bg); border: 1px solid var(--text); box-shadow: none; }
+.btn.primary:hover { background: var(--text); filter: none; opacity: .86; }
+.btn.big { padding: 11px 20px; font-size: 14px; border-radius: 999px; }
+.btn.small { border-radius: 999px; padding: 4px 11px; }
+.btn.done { border-color: var(--ok); color: var(--ok); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--panel)); }
+.seg { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; }
+.seg button { border-radius: 999px; font-weight: 500; font-size: 12.5px; padding: 5px 12px; white-space: nowrap; }
+.setting > .seg, .setting > .row, .setting > .switch { flex: none; }
+.setting > .seg { width: auto; }
+.seg button:hover { color: var(--text); }
+.seg button.active { background: var(--text); color: var(--bg); box-shadow: none; }
+.switch { width: 38px; height: 22px; }
+.switch span { background: var(--line-2); }
+.switch span::after { width: 16px; height: 16px; box-shadow: none; }
+.switch input:checked + span { background: var(--text); }
+.switch input:checked + span::after { transform: translateX(16px); background: var(--bg); }
+.switch input:focus-visible + span { outline-color: var(--text); }
+input[type=range] { accent-color: var(--text); }
+input[type=color] { border-color: var(--line-2); border-radius: 6px; }
+.chip { border-radius: 999px; background: var(--panel); border-color: var(--line-2); font: 400 12px var(--mono); }
+.chip:hover { border-color: var(--text); color: var(--text); }
+.chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip.active span { color: var(--bg) !important; }
+.value-pill, .stat b, .counter { font-family: var(--mono); font-weight: 500; }
+.value-pill { font-size: 12.5px; color: var(--muted); }
+.pill { font: 500 11px var(--mono); }
+
+/* ---------- overview ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 330px; padding: 0; border-radius: 0; border: 0;
+  border-bottom: 1px solid var(--line); background: none; color: var(--text); box-shadow: none; overflow: hidden; }
+.hero-copy { padding: 48px 32px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; }
+.eyebrow { font: 12px var(--mono); color: var(--muted); margin-bottom: 14px; }
+.hero h1 { font-size: 44px; line-height: 1.02; letter-spacing: -.055em; max-width: 470px; }
+.hero p { margin-top: 14px; opacity: 1; color: var(--muted); max-width: 440px; font-size: 15px; }
+.hero .actions { margin-top: 26px; }
+.hero .btn.light { background: var(--text); color: var(--bg); border: 1px solid var(--text); box-shadow: none; }
+.hero .btn.light:hover { background: var(--text); opacity: .86; }
+.hero .hint { color: var(--muted); opacity: 1; }
+.hero kbd { background: var(--panel-2); color: var(--text); border-color: var(--line-2); }
+
+.hero-stage { position: relative; border-left: 1px solid var(--line); isolation: isolate;
+  background: radial-gradient(45% 55% at 50% 58%, var(--glow), transparent 70%); }
+.hero-stage::before { content: ""; position: absolute; inset: 0; z-index: -2;
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: -1px -1px;
+  -webkit-mask: radial-gradient(75% 75% at 50% 50%, #000 35%, transparent); mask: radial-gradient(75% 75% at 50% 50%, #000 35%, transparent); }
+.hero-stage::after { content: ""; position: absolute; left: 50%; top: 50%; width: 280px; height: 240px; transform: translate(-50%, -44%); z-index: -1;
+  background: linear-gradient(180deg, var(--prism-top), var(--prism-bottom) 72%); clip-path: polygon(50% 0, 100% 100%, 0 100%); opacity: .55; }
+.hero-art { position: absolute; left: 50%; top: 50%; right: auto; transform: translate(-50%, -42%); width: 230px; height: 190px; z-index: 1; display: block; }
+.hero-art .k { background: var(--bg); color: var(--text); border: 1px solid var(--line-2); border-radius: 9px; font: 500 19px/50px var(--mono);
+  box-shadow: 0 0 0 4px var(--bg), 0 10px 30px var(--glow); }
+.hero-art .k.down { background: var(--text); color: var(--bg); transform: none; box-shadow: 0 0 0 4px var(--bg), 0 0 36px var(--glow); }
+.hero-art .ring { border-color: var(--text); }
+.hero-art .ptr { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
+
+.steps { counter-reset: step; }
+.step { padding: 50px 20px 20px; }
+.step::before { content: counter(step, decimal-leading-zero); top: 18px; left: 20px; width: auto; height: auto; border-radius: 0; background: none;
+  color: var(--soft); font: 500 12px/1 var(--mono); }
+.step .keys { margin: 0 0 14px; }
+.step p { font-size: 13.5px; }
+
+.mtile { display: flex; flex-direction: column; align-items: stretch; gap: 8px; text-align: left; cursor: pointer; padding: 14px; color: var(--text);
+  font: inherit; transition: border-color .15s, background .15s; }
+.mtile:hover { border-color: var(--text); }
+.mt-head { display: flex; align-items: center; gap: 10px; }
+.mt-head b { font-weight: 600; font-size: 14px; letter-spacing: -.01em; }
+.mt-sub { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.mt-art { position: relative; display: block; height: 88px; margin-bottom: 4px; border-radius: 6px; border: 1px solid var(--line); overflow: hidden;
+  background: var(--panel-2); }
+.mt-grid { background-image: linear-gradient(var(--line-2) 1px, transparent 1px), linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+  background-size: 22px 22px; background-position: -1px -1px; }
+.mt-grid::after { content: "SGK"; position: absolute; left: 66px; top: 22px; width: 44px; height: 22px; display: grid; place-items: center;
+  background: var(--text); color: var(--bg); font: 600 10px var(--mono); }
+.mt-hint { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 10px; }
+.mt-hint i { font: 600 11px/1 var(--mono); font-style: normal; padding: 5px 7px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--panel); }
+.mt-hint i:first-child { background: var(--text); color: var(--bg); border-color: var(--text); }
+.mt-scroll { padding: 10px 16px; }
+.mt-scroll i { display: block; height: 7px; margin: 0 0 8px; border-radius: 4px; background: var(--line-2); animation: mtScroll 3s linear infinite; }
+.mt-scroll i:nth-child(2n) { width: 70%; } .mt-scroll i:nth-child(3n) { width: 85%; }
+@keyframes mtScroll { to { transform: translateY(-15px); } }
+.mt-auto i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--text); }
+.mt-auto i::before, .mt-auto i::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1px solid var(--text); animation: rip 1.4s infinite ease-out; }
+.mt-auto i::after { animation-delay: .7s; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.rows { padding: 4px 16px; }
+.rows .check { padding: 14px 0; border-top: 1px solid var(--line); }
+.rows .check:first-child { border-top: 0; }
+.check .icon { width: 34px; height: 34px; border-radius: 8px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+.check .icon svg { width: 17px; height: 17px; }
+.callout { display: block; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.callout p { color: var(--muted); font-size: 13.5px; }
+.callout p b { font-family: var(--mono); color: var(--text); }
+.traybar { display: flex; align-items: center; justify-content: flex-end; gap: 14px; height: 44px; margin-bottom: 14px; padding: 0 14px;
+  border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); font: 12px var(--mono); color: var(--muted); }
+.traybar img { width: 20px; height: 20px; border-radius: 4px; outline: 1px solid var(--text); outline-offset: 3px; }
+.traybar .up { font-weight: 700; color: var(--text); }
+
+/* ---------- keys ---------- */
+.page-head > div:first-child { flex: 1 1 380px; min-width: 0; }
+.hand-card { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: nowrap; flex: none; }
+.hand-card .btn, .hand-card .seg button { white-space: nowrap; }
+.subtabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.subtabs button { border: 0; background: none; padding: 10px 12px 11px; color: var(--muted); font-size: 13px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.subtabs button:hover { color: var(--text); }
+.subtabs button.on { color: var(--text); border-bottom-color: var(--text); }
+.subpane { display: none; }
+.subpane.on { display: block; }
+.keys-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: stretch; }
+.keys-main { padding: 20px 24px 24px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.keys-side { padding: 20px; }
+.keys-side .detail { position: sticky; top: 64px; }
+.legend { margin: 0; }
+.keyboard { padding: 18px 14px; overflow-x: hidden; }
+.drag-hint { margin: -4px 2px 0; font-size: 12.5px; }
+.key { border-radius: 7px; background: var(--cap); border: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.key .cap { font-family: var(--mono); font-weight: 500; letter-spacing: -.06em; }
+.key .act { font-weight: 500; }
+.key.mapped { background: color-mix(in srgb, var(--c) 6%, var(--cap)); border-color: color-mix(in srgb, var(--c) 35%, var(--line-2)); border-bottom-color: color-mix(in srgb, var(--c) 35%, var(--line-2)); }
+.key.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+.key.pressed { transform: none; background: var(--text); color: var(--bg); }
+.key.pressed .act { color: var(--bg); }
+.tray-card { padding: 12px 14px; }
+.tray-head h2 { font-size: 14px; margin: 0; }
+.tray { border-radius: 8px; border-width: 1px; }
+.tile { border-radius: 999px; font: 500 12.5px var(--mono); padding: 5px 11px; }
+.capture-banner { margin: 0; border-radius: var(--radius); border-color: var(--text); background: var(--panel-2); }
+.capture-dot { background: var(--text); }
+
+.detail { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; padding: 0; background: none; border: 0; }
+.detail .top { min-width: 0; gap: 12px; }
+.detail kbd.lg { min-width: 52px; height: 50px; font-size: 20px; }
+.detail .badge { font: 500 11px var(--mono); letter-spacing: .04em; }
+.detail h2, .detail h3 { font-size: 17px; }
+.detail p { font-size: 13.5px; }
+.detail .picker { gap: 12px; }
+.pick-row { flex-direction: column; align-items: stretch; gap: 6px; font: 500 12px var(--mono); color: var(--muted); }
+.pick-row select { max-width: none; flex: none; border-radius: 8px; border-color: var(--line-2); font: 500 13px "Segoe UI", sans-serif; padding: 9px 10px; }
+.pick-row select:focus { border-color: var(--text); }
+.side-hint { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+
+.grid-cell { border-radius: 6px; border-color: var(--line-2); font-family: var(--mono); font-weight: 500; }
+.grid-cell:hover { border-color: var(--text); }
+.grid-cell.capturing { border-color: var(--text); background: var(--accent-soft); }
+.hint-row input { border-radius: 8px; border-color: var(--line-2); font-family: var(--mono); user-select: text; }
+.hint-row input:focus { border-color: var(--text); }
+.keymap-note { max-width: 680px; }
+.fixed-row { margin-top: 14px; }
+.ref h3 { font-size: 14px; }
+.ref h3 i { border-radius: 50%; }
+
+/* ---------- power moves ---------- */
+.mode { padding: 18px; gap: 12px; }
+.mode .head .kbd { min-width: 30px; height: 28px; font-size: 13px; }
+.mode h2 { font-size: 17px; }
+.demo { background: var(--panel-2); border-radius: 6px; }
+.demo .screen { background: var(--panel); border-color: var(--line); border-radius: 4px; }
+.moves { width: 100%; border-collapse: collapse; }
+.moves td, .moves th { padding: 13px 10px; border: 0; border-top: 1px solid var(--line); vertical-align: middle; text-align: left; }
+.moves tr:first-child td, .moves tr:first-child th { border-top: 0; }
+.moves td:first-child { width: 150px; white-space: nowrap; }
+.moves td:first-child .kbd { margin-right: 4px; min-width: 26px; height: 24px; }
+.moves th { width: 160px; font-weight: 600; font-size: 14px; }
+.moves td:last-child { color: var(--muted); font-size: 13.5px; }
+.dots { gap: 10px; padding: 0; background: none; border: 0; }
+.dotrow { border-radius: 999px; background: var(--panel); border-color: var(--line-2); font: 12.5px var(--mono); padding: 6px 12px; }
+
+/* ---------- practice ---------- */
+.hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 0; margin: 0; border-bottom: 1px solid var(--line); }
+.hud .stat { border: 0; border-radius: 0; border-right: 1px solid var(--line); padding: 16px 32px; background: none; }
+.hud .stat:last-child { border-right: 0; }
+.stat small { display: block; font: 500 11px var(--mono); letter-spacing: .06em; }
+.stat b { font-size: 26px; letter-spacing: -.03em; }
+.hud .seg { margin-top: 6px; }
+.arena { border-radius: var(--radius); box-shadow: none; height: 400px;
+  background: linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 40px 40px, var(--panel); }
+.target { background: radial-gradient(circle, var(--bg) 0 18%, var(--text) 19% 38%, var(--bg) 39% 58%, var(--text) 59% 100%); box-shadow: 0 0 0 1px var(--line-2), 0 0 30px var(--glow); }
+.burst { border-color: var(--text); }
+.tips { margin: 0; }
+.tips .card { padding: 16px; }
+
+/* ---------- settings ---------- */
+.set-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
+.set-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 2px; padding: 22px 12px; }
+.set-nav button { border: 0; background: none; text-align: left; padding: 7px 12px; border-radius: 6px; color: var(--muted); font-size: 13.5px; cursor: pointer; }
+.set-nav button:hover { color: var(--text); background: var(--hover); }
+.set-nav button.on { color: var(--text); background: var(--accent-soft); font-weight: 500; }
+.set-body { padding: 4px 32px 40px; border-left: 1px solid var(--line); min-height: 100%; }
+.group { padding: 26px 0 6px; scroll-margin-top: 8px; }
+.group > h2 { margin-bottom: 6px; font-size: 16px; }
+.setting { gap: 24px; padding: 15px 0; border-bottom: 0; border-top: 1px solid var(--line); }
+.setting:first-child, .setting:last-child { padding: 15px 0; }
+.group > h2 + .setting { border-top: 0; }
+.setting.block { display: block; }
+.setting.block > div:first-child { margin-bottom: 12px; }
+.setting p { font-size: 13px; }
+.setting .row.wrap, .row.wrap { flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.style-grid { gap: 8px; }
+.style-tile { background: var(--panel-2); border-radius: 8px; border-color: var(--line); font: 500 11.5px var(--mono); }
+.style-tile:hover { transform: none; border-color: var(--text); }
+.style-tile.active { border-color: var(--text); background: var(--panel); box-shadow: 0 0 0 1px var(--text); }
+.style-tile.active::after { background: var(--text); }
+.style-tile svg { color: var(--text); }
+.colour-cell { font-weight: 500; }
+.about-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.about-hero img { width: 44px; height: 44px; border-radius: 10px; box-shadow: none; }
+.about-hero h3 { font-size: 15px; }
+.about-hero p { font: 12px var(--mono); }
+.list li { font-size: 13.5px; }
+.list li svg, .list.info li svg { color: var(--muted); }
+.group .grid-2 h3 { margin-bottom: 4px; }
+.draft-bar { position: sticky; bottom: 18px; z-index: 6; width: max-content; margin: 18px auto 0; padding: 6px 6px 6px 18px; border-radius: 999px;
+  background: var(--text); color: var(--bg); border: 0; box-shadow: var(--raise); font: 500 13px inherit; }
+.draft-bar .btn.primary { background: var(--bg); color: var(--text); border-color: var(--bg); padding: 6px 14px; }
+
+/* ---------- floating bits ---------- */
+.toast { background: var(--text); color: var(--bg); border-radius: 999px; font-weight: 500; }
+.restart-hint { background: var(--panel); border-color: var(--line-2); border-radius: 999px; box-shadow: var(--raise); padding: 6px 8px 6px 18px; }
+.restart-hint .btn { padding: 6px 13px; }
+
+/* ---------- narrower windows (the window can be 820 px wide) ---------- */
+@media (max-width: 1080px) {
+  .hero-art { display: block; }
+  .keyboard-wrap { grid-template-columns: none; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search { width: 190px; }
+}
+@media (max-width: 980px) {
+  .keys-layout { grid-template-columns: minmax(0, 1fr); }
+  .keys-main { border-right: 0; border-bottom: 1px solid var(--line); }
+  .keys-side .detail { position: static; }
+  .status small { display: none; }
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-stage { min-height: 240px; border-left: 0; border-top: 1px solid var(--line); }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .set-layout { grid-template-columns: minmax(0, 1fr); }
+  .set-nav { position: sticky; top: 0; z-index: 5; flex-direction: row; overflow-x: auto; padding: 8px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .set-nav button { white-space: nowrap; }
+  .set-body { border-left: 0; }
+  .page { padding: 0; }
+  .search { width: 150px; }
+  .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hud .stat:nth-child(2) { border-right: 0; }
+  .hud .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: none; }
+  .brand img { width: 24px; height: 24px; }
+  .brand b { display: none; }
+  .status { justify-content: flex-start; padding: 0 12px; }
+  .tabs button span { display: inline; }
+  .sec, .page-head { padding-left: 22px; padding-right: 22px; }
+  .hud .stat { padding: 14px 22px; }
+}
+
+/* search hit: a brief outline on the row it jumped to */
+.found { animation: found 1.4s ease-out; border-radius: 6px; }
+@keyframes found { 0%, 40% { box-shadow: 0 0 0 2px var(--text); } 100% { box-shadow: 0 0 0 2px transparent; } }
 </style>
 </head>
 <body>
@@ -561,99 +1018,132 @@ td:first-child { width: 168px; white-space: nowrap; }
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="ptr" viewBox="0 0 34 46"><path d="M2 2v36l9.5-8.2 6.2 13.6 6.4-2.9-6-13.2H30z" fill="#fff" stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <div><b>KeyboardMouse</b><span id="version">v—</span></div>
-    </div>
-
-    <div class="side-actions">
+  <header class="topbar">
+    <div class="bar">
+      <div class="brand">
+        <img src="logo.png" alt="">
+        <b>KeyboardMouse</b><span id="version">v—</span>
+      </div>
+      <span class="grow"></span>
       <button class="status" id="status" type="button">
         <i class="dot"></i>
-        <div><b id="status-title">Mouse mode off</b><small id="status-sub">Tap Caps Lock to start</small></div>
+        <b id="status-title">Mouse mode off</b><small id="status-sub">Tap Caps Lock to start</small>
       </button>
-
-      <button class="side-shutdown" data-cmd="exitApp" type="button"><svg><use href="#i-power"/></svg><span data-t="about.shutdownBtn">Shutdown</span></button>
-      <button class="side-restart" data-cmd="restartApp" type="button"><svg><use href="#i-restart"/></svg><span data-t="settings.restart">Restart app</span></button>
-      <button class="side-restart side-update" data-cmd="checkForUpdates" type="button"><svg><use href="#i-refresh"/></svg><span data-t="settings.checkUpdate">Check for updates</span></button>
+      <div class="search" id="search">
+        <svg><use href="#i-search"/></svg>
+        <input id="search-input" type="text" spellcheck="false" autocomplete="off" data-ph="search.ph" placeholder="Search keys and settings" aria-label="Search">
+        <kbd>/</kbd>
+        <div class="search-results" id="search-results" role="listbox" hidden></div>
+      </div>
+      <div class="power">
+        <button class="icon-btn" id="power-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-tt="power.menu"><svg><use href="#i-power"/></svg></button>
+        <div class="menu" id="power-menu" role="menu" hidden>
+          <button class="side-restart" data-cmd="restartApp" type="button" role="menuitem"><svg><use href="#i-restart"/></svg><span data-t="settings.restart">Restart app</span></button>
+          <button class="side-restart side-update" data-cmd="checkForUpdates" type="button" role="menuitem"><svg><use href="#i-refresh"/></svg><span data-t="settings.checkUpdate">Check for updates</span></button>
+          <hr>
+          <button class="side-shutdown" data-cmd="exitApp" type="button" role="menuitem"><svg><use href="#i-power"/></svg><span data-t="about.shutdownBtn">Shutdown</span></button>
+          <p class="menu-note" data-t="power.note">Shutdown gives your keyboard back right away.</p>
+        </div>
+      </div>
     </div>
-
-    <nav id="nav">
-      <button data-page="home" aria-current="page"><svg><use href="#i-home"/></svg><span data-t="nav.home">Start</span></button>
-      <button data-page="keys"><svg><use href="#i-keys"/></svg><span data-t="nav.keys">Keys</span></button>
-      <button data-page="modes"><svg><use href="#i-modes"/></svg><span data-t="nav.modes">Power moves</span></button>
-      <button data-page="practice"><svg><use href="#i-target"/></svg><span data-t="nav.practice">Practice</span></button>
-      <button data-page="settings"><svg><use href="#i-gear"/></svg><span data-t="nav.settings">Settings</span></button>
-      <button data-page="about"><svg><use href="#i-info"/></svg><span data-t="nav.about">About</span></button>
+    <nav id="nav" class="tabs">
+      <button data-page="home" aria-current="page"><span data-t="nav.home">Overview</span></button>
+      <button data-page="keys"><span data-t="nav.keys">Keys</span></button>
+      <button data-page="modes"><span data-t="nav.modes">Power moves</span></button>
+      <button data-page="practice"><span data-t="nav.practice">Practice</span></button>
+      <button data-page="settings"><span data-t="nav.settings">Settings</span></button>
     </nav>
-
-    <div class="grow"></div>
-  </aside>
+  </header>
 
   <main id="main">
-    <!-- ================= HOME ================= -->
+   <div class="frame">
+    <!-- ================= OVERVIEW ================= -->
     <section class="page active" id="page-home">
       <div class="hero">
-        <h1 data-t="home.title">Your keyboard is now your mouse.</h1>
-        <p data-t="home.lead">Move, click, drag and scroll without lifting your hands from the home row. KeyboardMouse runs quietly in the system tray.</p>
-        <div class="actions">
-          <button class="btn big light" id="hero-toggle" type="button"><svg><use href="#i-power"/></svg><span data-t="home.turnOn">Turn on mouse mode</span></button>
-          <span class="hint"><span data-t="home.orPress">or press</span> <kbd data-toggle-key>Caps Lock</kbd></span>
+        <div class="hero-copy">
+          <p class="eyebrow" data-t="home.eyebrow">Keyboard → pointer</p>
+          <h1 data-t="home.title">Your keyboard is now your mouse.</h1>
+          <p data-t="home.lead">Move, click, drag and scroll without lifting your hands from the home row. KeyboardMouse runs quietly in the system tray.</p>
+          <div class="actions">
+            <button class="btn big light" id="hero-toggle" type="button"><svg><use href="#i-power"/></svg><span data-t="home.turnOn">Turn on mouse mode</span></button>
+            <span class="hint"><span data-t="home.orPress">or press</span> <kbd data-toggle-key>Caps Lock</kbd></span>
+          </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="k" style="left:96px;top:66px" data-hk="I" data-key="up">I</div>
-          <div class="k" style="left:34px;top:126px" data-hk="J" data-key="left">J</div>
-          <div class="k" style="left:96px;top:126px" data-hk="K" data-key="down">K</div>
-          <div class="k" style="left:158px;top:126px" data-hk="L" data-key="right">L</div>
-          <div class="ring" id="hero-ring"></div>
-          <svg class="ptr" id="hero-ptr"><use href="#ptr"/></svg>
-        </div>
-      </div>
-
-      <div class="section-title"><h2 data-t="home.quick">Get going in 30 seconds</h2></div>
-      <div class="grid-3 steps">
-        <div class="card step">
-          <div class="keys"><kbd class="lg" data-toggle-key>Caps</kbd></div>
-          <h3 data-t="home.s1t">Turn it on</h3>
-          <p data-t="home.s1">Tap Caps Lock. A small green dot appears next to the pointer — you are in mouse mode.</p>
-        </div>
-        <div class="card step">
-          <div class="keys"><kbd class="lg" data-key="up">I</kbd><kbd class="lg" data-key="left">J</kbd><kbd class="lg" data-key="down">K</kbd><kbd class="lg" data-key="right">L</kbd></div>
-          <h3 data-t="home.s2t">Move</h3>
-          <p data-t="home.s2">Hold a key and the pointer glides, getting faster the longer you hold. Press two for diagonals.</p>
-        </div>
-        <div class="card step">
-          <div class="keys"><kbd class="lg" style="min-width:120px" data-key="leftClick">Space</kbd></div>
-          <h3 data-t="home.s3t">Click</h3>
-          <p data-t="home.s3">Space is the left button. Hold it while moving to drag. Tap Caps Lock again to type normally.</p>
+        <div class="hero-stage" aria-hidden="true">
+          <div class="hero-art">
+            <div class="k" style="left:96px;top:66px" data-hk="I" data-key="up">I</div>
+            <div class="k" style="left:34px;top:126px" data-hk="J" data-key="left">J</div>
+            <div class="k" style="left:96px;top:126px" data-hk="K" data-key="down">K</div>
+            <div class="k" style="left:158px;top:126px" data-hk="L" data-key="right">L</div>
+            <div class="ring" id="hero-ring"></div>
+            <svg class="ptr" id="hero-ptr"><use href="#ptr"/></svg>
+          </div>
         </div>
       </div>
 
-      <div class="callout" style="margin-top:16px">
-        <svg><use href="#i-tray"/></svg>
-        <p data-t="home.tray">Closing this window does not stop the app. Find it in the system tray next to the clock (click <b>^</b> if it is hidden). Right-click the icon for the menu, double-click to reopen this guide.</p>
+      <div class="sec">
+        <div class="section-title"><h2 data-t="home.quick">Get going in 30 seconds</h2><span class="meta">01 — 03</span></div>
+        <div class="grid-3 steps">
+          <div class="card step">
+            <div class="keys"><kbd class="lg" data-toggle-key>Caps</kbd></div>
+            <h3 data-t="home.s1t">Turn it on</h3>
+            <p data-t="home.s1">Tap Caps Lock. A small green dot appears next to the pointer — you are in mouse mode.</p>
+          </div>
+          <div class="card step">
+            <div class="keys"><kbd class="lg" data-key="up">I</kbd><kbd class="lg" data-key="left">J</kbd><kbd class="lg" data-key="down">K</kbd><kbd class="lg" data-key="right">L</kbd></div>
+            <h3 data-t="home.s2t">Move</h3>
+            <p data-t="home.s2">Hold a key and the pointer glides, getting faster the longer you hold. Press two for diagonals.</p>
+          </div>
+          <div class="card step">
+            <div class="keys"><kbd class="lg" style="min-width:120px" data-key="leftClick">Space</kbd></div>
+            <h3 data-t="home.s3t">Click</h3>
+            <p data-t="home.s3">Space is the left button. Hold it while moving to drag. Tap Caps Lock again to type normally.</p>
+          </div>
+        </div>
       </div>
 
-      <div class="section-title"><h2 data-t="home.setup">Make it feel like home</h2></div>
-      <div class="card stack">
-        <div class="check">
-          <div class="icon"><svg><use href="#i-power"/></svg></div>
-          <div class="text"><h3 data-t="home.autostartT">Start with Windows</h3><p data-t="home.autostart">Launch silently in the tray every time you sign in.</p></div>
-          <label class="switch"><input type="checkbox" data-bind="autostart"><span></span></label>
+      <div class="sec">
+        <div class="section-title"><h2 data-t="nav.modes">Power moves</h2><button class="link" data-go="modes" type="button"><span data-t="home.seeAll">See all</span> →</button></div>
+        <div class="grid-4">
+          <button class="card mtile" data-go="modes" type="button"><span class="mt-art mt-grid"></span><span class="mt-head"><span class="kbd" data-key="grid">G</span><b data-t="modes.gridT">Grid jump</b></span><span class="mt-sub" data-t="home.tGrid">A few letters reach any spot on screen.</span></button>
+          <button class="card mtile" data-go="modes" type="button"><span class="mt-art mt-hint"><i>as</i><i>df</i><i>jk</i><i>l;</i></span><span class="mt-head"><span class="kbd" data-key="hint">H</span><b data-t="modes.hintT">Hints</b></span><span class="mt-sub" data-t="home.tHint">Type a label to click a button.</span></button>
+          <button class="card mtile" data-go="modes" type="button"><span class="mt-art mt-scroll"><i></i><i></i><i></i><i></i><i></i></span><span class="mt-head"><span class="kbd" data-key="scrollLayer">D</span><b data-t="modes.scrollT">Scroll layer</b></span><span class="mt-sub" data-t="home.tScroll">Hold it and the move keys scroll.</span></button>
+          <button class="card mtile" data-go="modes" type="button"><span class="mt-art mt-auto"><i></i></span><span class="mt-head"><span class="kbd" data-key="autoClick">B</span><b data-t="modes.autoT">Auto clicker</b></span><span class="mt-sub" data-t="home.tAuto">Clicks again and again for you.</span></button>
         </div>
-        <div class="check">
-          <div class="icon"><svg><use href="#i-start"/></svg></div>
-          <div class="text"><h3 data-t="home.startMenuT">Add to Start menu</h3><p data-t="home.startMenu">Find KeyboardMouse by typing its name in Start.</p></div>
-          <button class="btn" data-shortcut="startMenu" type="button"><span data-t="home.add">Add</span></button>
+      </div>
+
+      <div class="sec split">
+        <div>
+          <div class="section-title"><h2 data-t="home.setup">Make it feel like home</h2></div>
+          <div class="card rows">
+            <div class="check">
+              <div class="icon"><svg><use href="#i-power"/></svg></div>
+              <div class="text"><h3 data-t="home.autostartT">Start with Windows</h3><p data-t="home.autostart">Launch silently in the tray every time you sign in.</p></div>
+              <label class="switch"><input type="checkbox" data-bind="autostart"><span></span></label>
+            </div>
+            <div class="check">
+              <div class="icon"><svg><use href="#i-start"/></svg></div>
+              <div class="text"><h3 data-t="home.startMenuT">Add to Start menu</h3><p data-t="home.startMenu">Find KeyboardMouse by typing its name in Start.</p></div>
+              <button class="btn" data-shortcut="startMenu" type="button"><span data-t="home.add">Add</span></button>
+            </div>
+            <div class="check">
+              <div class="icon"><svg><use href="#i-desktop"/></svg></div>
+              <div class="text"><h3 data-t="home.desktopT">Desktop shortcut</h3><p data-t="home.desktop">An icon on the desktop to reopen this window.</p></div>
+              <button class="btn" data-shortcut="desktop" type="button"><span data-t="home.add">Add</span></button>
+            </div>
+          </div>
         </div>
-        <div class="check">
-          <div class="icon"><svg><use href="#i-desktop"/></svg></div>
-          <div class="text"><h3 data-t="home.desktopT">Desktop shortcut</h3><p data-t="home.desktop">An icon on the desktop to reopen this window.</p></div>
-          <button class="btn" data-shortcut="desktop" type="button"><span data-t="home.add">Add</span></button>
+        <div>
+          <div class="section-title"><h2 data-t="home.lives">Where it lives</h2></div>
+          <div class="card callout">
+            <div class="traybar" aria-hidden="true"><span class="up">^</span><img src="logo.png" alt=""><span class="clock">9:41</span></div>
+            <p data-t="home.tray">Closing this window does not stop the app. Find it in the system tray next to the clock (click <b>^</b> if it is hidden). Right-click the icon for the menu, double-click to reopen this guide.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -661,43 +1151,64 @@ td:first-child { width: 168px; white-space: nowrap; }
     <!-- ================= KEYS ================= -->
     <section class="page" id="page-keys">
       <div class="page-head">
-        <h1 data-t="keys.title">Every key, at a glance</h1>
-        <p data-t="keys.lead">Click a key to choose what it does.</p>
-      </div>
-      <div class="card hand-card">
-        <div><h3 data-t="keys.handT">Which hand moves the pointer?</h3><p class="muted" data-t="keys.hand">Switching loads that layout's keys.</p></div>
-        <div class="row" style="gap:10px; flex-wrap:wrap">
-          <div class="seg" id="hand"><button data-hand="right" type="button" data-t="keys.right">Right hand</button><button data-hand="left" type="button" data-t="keys.left">Left hand</button></div>
+        <div>
+          <h1 data-t="keys.title">Every key, at a glance</h1>
+          <p data-t="keys.lead">Click a key to choose what it does.</p>
+        </div>
+        <div class="hand-card">
+          <div class="seg" id="hand" data-tt="keys.handT"><button data-hand="right" type="button" data-t="keys.right">Right hand</button><button data-hand="left" type="button" data-t="keys.left">Left hand</button></div>
           <button class="btn" id="keymap-reset-all" type="button" data-t="keymap.resetAll">Reset all</button>
         </div>
       </div>
-      <div class="legend" id="legend"></div>
-      <div class="drag-hint" data-t="keys.dragHint">Drag a key onto another key to move it. Drag it off the keyboard to remove it.</div>
-      <div class="keyboard-wrap">
-        <div class="card keyboard" id="keyboard"></div>
-        <div class="card tray-card" id="tray-card">
-          <div class="tray-head">
-            <h3 data-t="keys.trayT">No key</h3><span class="muted" id="tray-summary"></span>
-            <button class="btn small" id="tray-toggle" type="button"></button>
+      <div class="subtabs" id="keys-sub" role="tablist">
+        <button data-sub="board" class="on" type="button" role="tab" data-t="sub.board">Keyboard</button>
+        <button data-sub="grid" type="button" role="tab" data-t="keymap.gridT">Grid keys</button>
+        <button data-sub="hint" type="button" role="tab" data-t="keymap.hintT">Hint characters</button>
+        <button data-sub="ref" type="button" role="tab" data-t="keys.ref">Quick reference</button>
+      </div>
+
+      <div class="subpane on" data-pane="board">
+        <div class="keys-layout">
+          <div class="keys-main">
+            <div class="legend" id="legend"></div>
+            <div class="card keyboard" id="keyboard"></div>
+            <div class="drag-hint" data-t="keys.dragHint">Drag a key onto another key to move it. Drag it off the keyboard to remove it.</div>
+            <div class="card tray-card" id="tray-card">
+              <div class="tray-head">
+                <h2 data-t="keys.trayT">No key</h2><span class="muted" id="tray-summary"></span>
+                <button class="btn small" id="tray-toggle" type="button"></button>
+              </div>
+              <div class="tray" id="tray"></div>
+            </div>
+            <div class="capture-banner" id="capture-banner" hidden>
+              <div class="row" style="gap:10px"><span class="capture-dot"></span><div><b id="capture-action"></b><span data-t="keymap.listeningSub">Esc cancels. Modifier-only presses are ignored.</span></div></div>
+              <button class="btn" id="capture-cancel" type="button" data-t="keymap.cancel">Cancel</button>
+            </div>
           </div>
-          <div class="tray" id="tray"></div>
+          <aside class="keys-side">
+            <div class="detail" id="detail"></div>
+            <p class="side-hint" data-t="keys.hand">Switching loads that layout's keys.</p>
+          </aside>
         </div>
-        <div class="card detail" id="detail"></div>
       </div>
-      <div class="capture-banner" style="margin-top:16px" id="capture-banner" hidden>
-        <div class="row" style="gap:10px"><span class="capture-dot"></span><div><b id="capture-action"></b><span data-t="keymap.listeningSub">Esc cancels. Modifier-only presses are ignored.</span></div></div>
-        <button class="btn" id="capture-cancel" type="button" data-t="keymap.cancel">Cancel</button>
-      </div>
-      <div class="card" style="margin-top:16px">
-          <div class="section-title" style="margin-top:0"><h3 style="margin:0" data-t="keymap.gridT">Grid keys</h3><span data-grid-only="recursive" data-t="keymap.rgridLead">One key per cell of the 3 x 3 grid, top row first.</span><span data-grid-only="codes" data-t="keymap.gridLead">Every cell prints three keys: block, column, row. A big screen borrows a few more keys (Q W E R ...) so no cell is lost.</span></div>
+
+      <div class="subpane" data-pane="grid">
+        <div class="sec">
+          <div class="section-title"><h2 data-t="keymap.gridT">Grid keys</h2><span data-grid-only="recursive" data-t="keymap.rgridLead">One key per cell of the 3 x 3 grid, top row first.</span><span data-grid-only="codes" data-t="keymap.gridLead">Every cell prints three keys: block, column, row. A big screen borrows a few more keys (Q W E R ...) so no cell is lost.</span></div>
           <div class="grid-pad recursive" id="keymap-rgrid" data-grid-only="recursive"></div>
           <p class="keymap-note" data-grid-only="recursive" data-t="keymap.rgridMode">In grid mode: a cell key moves the pointer into that cell and narrows the grid to it; after the last level the grid closes with the pointer there. Backspace goes up a level, Tab or the Grid key stops here, Space or Enter click, the Next monitor key (N) switches monitor, Esc cancels.</p>
           <div class="grid-pad" id="keymap-grid" data-grid-only="codes"></div>
           <p class="keymap-note" data-grid-only="codes" data-t="keymap.gridMode">In grid mode: a full code only moves the pointer and closes the grid, so the click is your own Space; Space or Enter pressed inside the grid click straight away, Tab moves and closes, N switches monitor, Backspace goes back, the Grid key closes, Esc cancels.</p>
-          <div class="section-title" style="margin-top:18px"><h3 style="margin:0" data-t="keymap.hintT">Hint characters</h3><span data-t="keymap.hintLead">Letters, digits and punctuation the hint labels can use. At least two different characters.</span></div>
+          <div class="fixed-row"><kbd>Esc</kbd> <span data-t="keymap.fixed">Fixed</span> <span class="muted" data-t="keymap.fixedLead">Esc and Backspace stay fixed in grid and hint modes.</span></div>
+        </div>
+      </div>
+
+      <div class="subpane" data-pane="hint">
+        <div class="sec">
+          <div class="section-title"><h2 data-t="keymap.hintT">Hint characters</h2><span data-t="keymap.hintLead">Letters, digits and punctuation the hint labels can use. At least two different characters.</span></div>
           <div class="hint-editor">
             <div class="hint-row">
-              <input id="hint-alphabet" type="text" spellcheck="false" autocomplete="off">
+              <input id="hint-alphabet" type="text" spellcheck="false" autocomplete="off" aria-label="Hint characters">
               <button class="btn primary" id="hint-save" type="button" data-t="keymap.hintSave">Save</button>
             </div>
             <div class="row" style="gap:6px; flex-wrap:wrap">
@@ -706,225 +1217,272 @@ td:first-child { width: 168px; white-space: nowrap; }
             </div>
           </div>
           <div class="fixed-row"><kbd>Esc</kbd> <span data-t="keymap.fixed">Fixed</span> <span class="muted" data-t="keymap.fixedLead">Esc and Backspace stay fixed in grid and hint modes.</span></div>
+        </div>
       </div>
-      <div class="section-title"><h2 data-t="keys.ref">Quick reference</h2></div>
-      <div class="grid-2" id="reference"></div>
+
+      <div class="subpane" data-pane="ref">
+        <div class="sec">
+          <div class="grid-2" id="reference"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= MODES ================= -->
     <section class="page" id="page-modes">
       <div class="page-head">
-        <h1 data-t="modes.title">Power moves</h1>
-        <p data-t="modes.lead">Moving across a big screen with I J K L is fine — but these are much faster.</p>
-      </div>
-      <div class="grid-2">
-        <div class="card mode">
-          <div class="head"><span class="kbd" data-key="grid">G</span><h2 data-t="modes.gridT">Grid jump</h2></div>
-          <div class="demo" style="height:280px"><div class="screen" id="grid-demo"></div></div>
-          <p data-t="modes.grid" data-grid-text="">One grid of small cells covers the screen and every cell is printed with the three letters that reach it, from the moment it opens. The lattice follows the monitor: a bigger screen is cut into more cells, never into wider ones. Read the cell you want and type its three letters: the pointer jumps there and the grid closes itself. It never clicks for you — the click is your own Space. The rest of the grid dims as you type.</p>
-          <ul>
-            <li data-t="modes.grid1" data-grid-text="1"><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> — the ten letters every code is made of</li>
-            <li data-t="modes.grid2" data-grid-text="2">A code reads block, column, row — <kbd>S</kbd><kbd>G</kbd><kbd>K</kbd> is the second block, its fifth column, its eighth row</li>
-            <li data-t="modes.grid3" data-grid-text="3"><kbd>Tab</kbd> moves there and closes without clicking · <kbd>N</kbd> next monitor · <kbd>Esc</kbd> cancel · <kbd>Backspace</kbd> back · then <kbd>Space</kbd> clicks where the pointer landed</li>
-          </ul>
-        </div>
-        <div class="card mode">
-          <div class="head"><span class="kbd" data-key="hint">H</span><h2 data-t="modes.hintT">Hints</h2></div>
-          <div class="demo"><div class="screen" id="hint-demo"></div></div>
-          <p data-t="modes.hint">Every button and link gets a short label. Type the label and it is clicked — no aiming at all.</p>
-          <ul>
-            <li data-t="modes.hint1">Labels use only home-row letters: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd></li>
-            <li data-t="modes.hint2"><kbd>Shift</kbd> + label = hover · <kbd>F</kbd> + label = right click</li>
-          </ul>
-        </div>
-        <div class="card mode">
-          <div class="head"><span class="kbd" data-key="scrollLayer">D</span><h2 data-t="modes.scrollT">Scroll layer</h2></div>
-          <div class="demo"><div class="screen clip"><div class="lines" id="scroll-lines"></div></div><div class="typed" id="scroll-keys"><kbd data-key="scrollLayer">D</kbd><span class="plus">+</span><kbd data-key="down">K</kbd></div></div>
-          <p data-t="modes.scroll">Hold D and the movement keys scroll instead of moving. Smooth, and it speeds up as you hold.</p>
-          <ul>
-            <li data-t="modes.scroll1"><kbd>D</kbd> + <kbd>I</kbd>/<kbd>K</kbd> up/down · <kbd>D</kbd> + <kbd>J</kbd>/<kbd>L</kbd> sideways</li>
-            <li data-t="modes.scroll2"><kbd>D</kbd> + <kbd>U</kbd>/<kbd>O</kbd> page up/down · add <kbd>Ctrl</kbd> to zoom</li>
-          </ul>
-        </div>
-        <div class="card mode">
-          <div class="head"><span class="kbd" data-key="autoClick">B</span><h2 data-t="modes.autoT">Auto clicker</h2></div>
-          <div class="demo"><div class="screen"></div><div class="ripple"></div><div class="counter" id="auto-count">0</div></div>
-          <p data-t="modes.auto">Press B and it clicks for you, again and again, wherever the pointer is. Keep moving while it runs. Press B again to stop.</p>
-          <ul>
-            <li data-t="modes.auto1">The indicator turns <b style="color:#eab308">yellow</b> while it runs</li>
-            <li data-t="modes.auto2">Speed and button: <b>Settings → Auto clicker</b></li>
-          </ul>
+        <div>
+          <h1 data-t="modes.title">Power moves</h1>
+          <p data-t="modes.lead">Moving across a big screen with I J K L is fine — but these are much faster.</p>
         </div>
       </div>
-
-      <div class="section-title"><h2 data-t="modes.moreT">More moves</h2></div>
-      <div class="grid-3">
-        <div class="card mode"><div class="head"><span class="kbd" data-key="dragLock">V</span><h3 data-t="modes.dragT">Drag lock</h3></div><p data-t="modes.drag">Holds the left button down so you can move freely. Press V or Space to drop.</p></div>
-        <div class="card mode"><div class="head"><span class="kbd" data-key="clickAndExit">T</span><h3 data-t="modes.typeT">Click &amp; type</h3></div><p data-t="modes.type">Clicks a text box and leaves mouse mode in one key, so you can start typing.</p></div>
-        <div class="card mode"><div class="head"><span class="kbd" data-key="precisionLayer">S</span><span class="kbd" data-key="turboLayer">A</span><h3 data-t="modes.speedT">Speed</h3></div><p data-t="modes.speed">Hold S for pixel-precise moves, hold A for turbo across the screen.</p></div>
-        <div class="card mode"><div class="head"><span class="kbd" data-key="centerScreen">X</span><span class="kbd" data-key="centerWindow">C</span><span class="kbd" data-key="nextMonitor">N</span><h3 data-t="modes.jumpT">Jumps</h3></div><p data-t="modes.jump">Center of the screen, center of the window, or the next monitor.</p></div>
-        <div class="card mode"><div class="head"><span class="kbd" data-key="markSave">M</span><span class="kbd" data-key="markJump">'</span><h3 data-t="modes.markT">Marks</h3></div><p data-t="modes.mark">M then a letter saves the spot; ' then the letter jumps back. Saved across restarts.</p></div>
-        <div class="card mode"><div class="head"><span class="kbd">Ctrl</span><span class="kbd">Alt</span><span class="kbd">⌫</span><h3 data-t="modes.panicT">Panic</h3></div><p data-t="modes.panic">If a button ever feels stuck: releases everything and leaves mouse mode.</p></div>
+      <div class="sec">
+        <div class="grid-2">
+          <div class="card mode">
+            <div class="head"><span class="kbd" data-key="grid">G</span><h2 data-t="modes.gridT">Grid jump</h2></div>
+            <div class="demo" style="height:280px"><div class="screen" id="grid-demo"></div></div>
+            <p data-t="modes.grid" data-grid-text="">One grid of small cells covers the screen and every cell is printed with the three letters that reach it.</p>
+            <ul>
+              <li data-t="modes.grid1" data-grid-text="1"></li>
+              <li data-t="modes.grid2" data-grid-text="2"></li>
+              <li data-t="modes.grid3" data-grid-text="3"></li>
+            </ul>
+          </div>
+          <div class="card mode">
+            <div class="head"><span class="kbd" data-key="hint">H</span><h2 data-t="modes.hintT">Hints</h2></div>
+            <div class="demo"><div class="screen" id="hint-demo"></div></div>
+            <p data-t="modes.hint">Every button and link gets a short label. Type the label and it is clicked — no aiming at all.</p>
+            <ul>
+              <li data-t="modes.hint1"></li>
+              <li data-t="modes.hint2"></li>
+            </ul>
+          </div>
+          <div class="card mode">
+            <div class="head"><span class="kbd" data-key="scrollLayer">D</span><h2 data-t="modes.scrollT">Scroll layer</h2></div>
+            <div class="demo"><div class="screen clip"><div class="lines" id="scroll-lines"></div></div><div class="typed" id="scroll-keys"><kbd data-key="scrollLayer">D</kbd><span class="plus">+</span><kbd data-key="down">K</kbd></div></div>
+            <p data-t="modes.scroll">Hold D and the movement keys scroll instead of moving. Smooth, and it speeds up as you hold.</p>
+            <ul>
+              <li data-t="modes.scroll1"></li>
+              <li data-t="modes.scroll2"></li>
+            </ul>
+          </div>
+          <div class="card mode">
+            <div class="head"><span class="kbd" data-key="autoClick">B</span><h2 data-t="modes.autoT">Auto clicker</h2></div>
+            <div class="demo"><div class="screen"></div><div class="ripple"></div><div class="counter" id="auto-count">0</div></div>
+            <p data-t="modes.auto">Press B and it clicks for you, again and again, wherever the pointer is. Keep moving while it runs. Press B again to stop.</p>
+            <ul>
+              <li data-t="modes.auto1"></li>
+              <li data-t="modes.auto2"></li>
+            </ul>
+          </div>
+        </div>
       </div>
 
-      <div class="section-title"><h2 data-t="modes.dotT">What the dot means</h2></div>
-      <div class="card dots" id="dots"></div>
+      <div class="sec">
+        <div class="section-title"><h2 data-t="modes.moreT">More moves</h2></div>
+        <table class="moves">
+          <tr><td><span class="kbd" data-key="dragLock">V</span></td><th data-t="modes.dragT">Drag lock</th><td data-t="modes.drag">Holds the left button down so you can move freely. Press V or Space to drop.</td></tr>
+          <tr><td><span class="kbd" data-key="clickAndExit">T</span></td><th data-t="modes.typeT">Click &amp; type</th><td data-t="modes.type">Clicks a text box and leaves mouse mode in one key, so you can start typing.</td></tr>
+          <tr><td><span class="kbd" data-key="precisionLayer">S</span><span class="kbd" data-key="turboLayer">A</span></td><th data-t="modes.speedT">Speed</th><td data-t="modes.speed">Hold S for pixel-precise moves, hold A for turbo across the screen.</td></tr>
+          <tr><td><span class="kbd" data-key="centerScreen">X</span><span class="kbd" data-key="centerWindow">C</span><span class="kbd" data-key="nextMonitor">N</span></td><th data-t="modes.jumpT">Jumps</th><td data-t="modes.jump">Center of the screen, center of the window, or the next monitor.</td></tr>
+          <tr><td><span class="kbd" data-key="markSave">M</span><span class="kbd" data-key="markJump">'</span></td><th data-t="modes.markT">Marks</th><td data-t="modes.mark">M then a letter saves the spot; ' then the letter jumps back. Saved across restarts.</td></tr>
+          <tr><td><span class="kbd">Ctrl</span><span class="kbd">Alt</span><span class="kbd">⌫</span></td><th data-t="modes.panicT">Panic</th><td data-t="modes.panic">If a button ever feels stuck: releases everything and leaves mouse mode.</td></tr>
+        </table>
+      </div>
+
+      <div class="sec">
+        <div class="section-title"><h2 data-t="modes.dotT">What the dot means</h2></div>
+        <div class="dots" id="dots"></div>
+      </div>
     </section>
 
     <!-- ================= PRACTICE ================= -->
     <section class="page" id="page-practice">
       <div class="page-head">
-        <h1 data-t="practice.title">Practice range</h1>
-        <p data-t="practice.lead">Hit 10 targets without touching the mouse. Turn on mouse mode first, then click Start with Space.</p>
-      </div>
-      <div class="hud">
-        <div class="card stat"><small data-t="practice.hits">Hits</small><b id="p-hits">0 / 10</b></div>
-        <div class="card stat"><small data-t="practice.time">Time</small><b id="p-time">0.0s</b></div>
-        <div class="card stat"><small data-t="practice.best">Best</small><b id="p-best">—</b></div>
-        <div class="card stat" style="flex:1.4"><small data-t="practice.size">Target size</small>
-          <div class="seg" id="p-size" style="margin-top:6px"><button data-size="big" class="active" data-t="practice.big">Big</button><button data-size="small" data-t="practice.small">Small</button></div>
+        <div>
+          <h1 data-t="practice.title">Practice range</h1>
+          <p data-t="practice.lead">Hit 10 targets without touching the mouse. Turn on mouse mode first, then click Start with Space.</p>
         </div>
       </div>
-      <div class="arena" id="arena">
-        <div class="center" id="arena-start">
-          <div>
-            <h2 data-t="practice.ready">Ready?</h2>
-            <p data-t="practice.how">Tap Caps Lock, move onto the button with I J K L, then press Space.</p>
-            <button class="btn primary big" id="p-start" type="button" data-t="practice.start">Start</button>
+      <div class="hud">
+        <div class="stat"><small data-t="practice.hits">Hits</small><b id="p-hits">0 / 10</b></div>
+        <div class="stat"><small data-t="practice.time">Time</small><b id="p-time">0.0s</b></div>
+        <div class="stat"><small data-t="practice.best">Best</small><b id="p-best">—</b></div>
+        <div class="stat wide"><small data-t="practice.size">Target size</small>
+          <div class="seg" id="p-size"><button data-size="big" class="active" data-t="practice.big">Big</button><button data-size="small" data-t="practice.small">Small</button></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="arena" id="arena">
+          <div class="center" id="arena-start">
+            <div>
+              <h2 data-t="practice.ready">Ready?</h2>
+              <p data-t="practice.how">Tap Caps Lock, move onto the button with I J K L, then press Space.</p>
+              <button class="btn primary big" id="p-start" type="button" data-t="practice.start">Start</button>
+            </div>
           </div>
         </div>
       </div>
-      <div class="tips">
-        <div class="card"><b data-t="practice.tip1t">Use the grid</b><span data-t="practice.tip1" data-grid-tip="">Press G and read the three letters printed in the cell you want. Type them and it is clicked; add Shift for a right click or press Tab to only move there.</span></div>
-        <div class="card"><b data-t="practice.tip2t">Try hints</b><span data-t="practice.tip2">Press H — the target gets a label. Type it to click instantly.</span></div>
-        <div class="card"><b data-t="practice.tip3t">Go precise</b><span data-t="practice.tip3">Hold S for slow, exact moves on the small targets.</span></div>
+      <div class="sec">
+        <div class="section-title"><h2 data-t="practice.tipsT">Tips</h2></div>
+        <div class="tips">
+          <div class="card"><b data-t="practice.tip1t">Use the grid</b><span data-t="practice.tip1" data-grid-tip=""></span></div>
+          <div class="card"><b data-t="practice.tip2t">Try hints</b><span data-t="practice.tip2"></span></div>
+          <div class="card"><b data-t="practice.tip3t">Go precise</b><span data-t="practice.tip3"></span></div>
+        </div>
       </div>
     </section>
 
     <!-- ================= SETTINGS ================= -->
     <section class="page" id="page-settings">
       <div class="page-head">
-        <h1 data-t="settings.title">Settings</h1>
-        <p data-t="settings.lead">Adjust a slider or a colour, then press Enter, click outside it, or press Apply. Everything else (every key, every speed) lives in the settings file.</p>
+        <div>
+          <h1 data-t="settings.title">Settings</h1>
+          <p data-t="settings.lead">Adjust a slider or a colour, then press Enter, click outside it, or press Apply.</p>
+        </div>
       </div>
-      <div class="draft-bar" id="draft-bar" hidden>
-        <span data-t="settings.pending">Not applied yet</span>
-        <button class="btn primary" id="apply-settings" type="button" data-t="settings.apply">Apply</button>
-      </div>
-      <div class="stack">
-        <div class="card">
-          <h2 style="margin-bottom:10px" data-t="settings.general">General</h2>
-          <div class="setting"><div><h3 data-t="home.autostartT">Start with Windows</h3><p data-t="home.autostart">Launch silently in the tray every time you sign in.</p></div><label class="switch"><input type="checkbox" data-bind="autostart"><span></span></label></div>
-          <div class="setting"><div><h3 data-t="settings.updateT">Check for updates automatically</h3><p data-t="settings.update">Once a day, ask GitHub for a newer version. Nothing about you is sent. Off by default.</p></div><label class="switch"><input type="checkbox" data-bind="updateCheckOnStart"><span></span></label></div>
-          <div class="setting"><div><h3 data-t="settings.gridT">Grid style</h3><p data-t="settings.grid">What G opens. Recursive narrows a 3 x 3 grid one key at a time. Grid covers the screen with small cells, each printed with the three letters that reach it.</p></div>
-            <div class="seg" id="grid-style"><button data-grid-style="recursive" data-t="grid.recursive">Recursive</button><button data-grid-style="codes" data-t="grid.codes">Grid</button></div></div>
-          <div class="setting" data-grid-only="recursive"><div><h3 data-t="settings.depthT">Grid levels</h3><p data-t="settings.depth">How many times the recursive grid narrows before it parks the pointer and closes.</p></div>
-            <div class="seg" id="grid-depth"><button data-depth="2">2</button><button data-depth="3">3</button><button data-depth="4">4</button><button data-depth="5">5</button></div></div>
-          <div class="setting" style="display:block" data-grid-only="recursive">
-            <div style="margin-bottom:12px"><h3 data-t="settings.gridLookT">Grid look</h3><p data-t="settings.gridLook">How the 3 x 3 grid is drawn. Applies the next time you press G.</p></div>
-            <div class="style-grid look-grid" id="grid-look"></div>
+      <div class="set-layout">
+        <nav class="set-nav" id="set-nav">
+          <button data-sec="set-general" class="on" type="button" data-t="settings.general">General</button>
+          <button data-sec="set-grid" type="button" data-t="set.grid">Grid &amp; hints</button>
+          <button data-sec="set-pointer" type="button" data-t="set.pointer">Pointer</button>
+          <button data-sec="set-border" type="button" data-t="settings.borderT">Screen border</button>
+          <button data-sec="set-auto" type="button" data-t="settings.autoT">Auto clicker</button>
+          <button data-sec="set-adv" type="button" data-t="settings.advT">Advanced</button>
+          <button data-sec="set-about" type="button" data-t="nav.about">About</button>
+        </nav>
+        <div class="set-body">
+          <div class="group" id="set-general">
+            <h2 data-t="settings.general">General</h2>
+            <div class="setting"><div><h3 data-t="home.autostartT">Start with Windows</h3><p data-t="home.autostart">Launch silently in the tray every time you sign in.</p></div><label class="switch"><input type="checkbox" data-bind="autostart"><span></span></label></div>
+            <div class="setting"><div><h3 data-t="settings.updateT">Check for updates automatically</h3><p data-t="settings.update">Once a day, ask GitHub for a newer version. Nothing about you is sent. Off by default.</p></div><label class="switch"><input type="checkbox" data-bind="updateCheckOnStart"><span></span></label></div>
           </div>
-          <div class="setting"><div><h3 data-t="settings.scopeT">Hint area</h3><p data-t="settings.scope">Where H looks for things to click: the window you are in, the whole screen the pointer is on, or every screen.</p></div>
-            <div class="seg" id="hint-scope"><button data-scope="foreground" data-t="scope.window">Window</button><button data-scope="activeMonitor" data-t="scope.screen">Screen</button><button data-scope="allMonitors" data-t="scope.all">All screens</button></div></div>
-          <div class="setting" style="display:block">
-            <div style="margin-bottom:12px"><h3 data-t="settings.hintLookT">Hint label look</h3><p data-t="settings.hintLook">The frame and colours of the hint labels. Applies the next time you press H.</p></div>
-            <div class="style-grid look-grid" id="hint-look"></div>
-          </div>
-          <div class="setting" style="display:block; border-bottom:0; padding-bottom:4px">
-            <div style="margin-bottom:12px"><h3 data-t="settings.styleT">Pointer style</h3><p data-t="settings.style">The shape that follows the pointer. Its colour shows the active layer.</p></div>
-            <div class="style-grid" id="style-grid"></div>
-          </div>
-          <div class="setting"><div><h3 data-t="settings.sizeT">Pointer size</h3><p data-t="settings.size">How big the indicator is.</p></div>
-            <div class="row"><input type="range" id="dot-size" min="4" max="40" step="1"><span class="value-pill" id="dot-size-value">12 px</span></div></div>
-          <div class="setting"><div><h3 data-t="settings.colorT">Pointer colour</h3><p data-t="settings.color">The colour while mouse mode is on. Scroll, drag lock, precision, turbo and auto click keep their own colours.</p></div>
-            <div class="row"><input type="color" id="cursor-color" value="#2ecc71"><span class="value-pill" id="cursor-color-value">#2ecc71</span></div></div>
-          <div class="setting" style="display:block">
-            <div style="margin-bottom:10px"><h3 data-t="settings.statesT">State colours</h3><p data-t="settings.states">Each layer keeps its own colour, so you can tell at a glance what the pointer is doing.</p></div>
-            <div class="colour-row">
-              <label class="colour-cell"><input type="color" data-color="scrollColor"><span data-t="dot.scroll">Scrolling (D)</span></label>
-              <label class="colour-cell"><input type="color" data-color="precisionColor"><span data-t="dot.precision">Precise (S)</span></label>
-              <label class="colour-cell"><input type="color" data-color="turboColor"><span data-t="dot.turbo">Turbo (A)</span></label>
-              <label class="colour-cell"><input type="color" data-color="dragLockColor"><span data-t="dot.drag">Drag lock (V)</span></label>
-              <label class="colour-cell"><input type="color" data-color="autoClickColor"><span data-t="dot.auto">Auto clicking (B)</span></label>
+
+          <div class="group" id="set-grid">
+            <h2 data-t="set.grid">Grid &amp; hints</h2>
+            <div class="setting"><div><h3 data-t="settings.gridT">Grid style</h3><p data-t="settings.grid">What G opens.</p></div>
+              <div class="seg" id="grid-style"><button data-grid-style="recursive" data-t="grid.recursive">Recursive</button><button data-grid-style="codes" data-t="grid.codes">Grid</button></div></div>
+            <div class="setting" data-grid-only="recursive"><div><h3 data-t="settings.depthT">Grid levels</h3><p data-t="settings.depth">How many times the recursive grid narrows before it parks the pointer and closes.</p></div>
+              <div class="seg" id="grid-depth"><button data-depth="2">2</button><button data-depth="3">3</button><button data-depth="4">4</button><button data-depth="5">5</button></div></div>
+            <div class="setting block" data-grid-only="recursive">
+              <div><h3 data-t="settings.gridLookT">Grid look</h3><p data-t="settings.gridLook">How the 3 x 3 grid is drawn. Applies the next time you press G.</p></div>
+              <div class="style-grid look-grid" id="grid-look"></div>
+            </div>
+            <div class="setting"><div><h3 data-t="settings.scopeT">Hint area</h3><p data-t="settings.scope">Where H looks for things to click.</p></div>
+              <div class="seg" id="hint-scope"><button data-scope="foreground" data-t="scope.window">Window</button><button data-scope="activeMonitor" data-t="scope.screen">Screen</button><button data-scope="allMonitors" data-t="scope.all">All screens</button></div></div>
+            <div class="setting block">
+              <div><h3 data-t="settings.hintLookT">Hint label look</h3><p data-t="settings.hintLook">The frame and colours of the hint labels. Applies the next time you press H.</p></div>
+              <div class="style-grid look-grid" id="hint-look"></div>
             </div>
           </div>
-          <div class="setting"><div><h3 data-t="settings.dotT">Show pointer indicator</h3><p data-t="settings.dot">Draw the indicator next to the pointer while mouse mode is on.</p></div><label class="switch"><input type="checkbox" data-bind="cursorDot"><span></span></label></div>
-          <div class="setting"><div><h3 data-t="settings.borderT">Screen border</h3><p data-t="settings.border">Thin colored frame around the screen while mouse mode is on.</p></div><label class="switch"><input type="checkbox" data-bind="screenBorder"><span></span></label></div>
-          <div class="setting" style="display:block">
-            <div style="margin-bottom:10px"><h3 data-t="settings.borderLookT">Border look</h3><p data-t="settings.borderLook">Frame draws a clean line, Glow a soft edge, Corners just the four corners, None draws nothing.</p></div>
-            <div class="row" style="flex-wrap:wrap; gap:14px 22px">
+
+          <div class="group" id="set-pointer">
+            <h2 data-t="set.pointer">Pointer</h2>
+            <div class="setting"><div><h3 data-t="settings.dotT">Show pointer indicator</h3><p data-t="settings.dot">Draw the indicator next to the pointer while mouse mode is on.</p></div><label class="switch"><input type="checkbox" data-bind="cursorDot"><span></span></label></div>
+            <div class="setting block">
+              <div><h3 data-t="settings.styleT">Pointer style</h3><p data-t="settings.style">The shape that follows the pointer. Its colour shows the active layer.</p></div>
+              <div class="style-grid" id="style-grid"></div>
+            </div>
+            <div class="setting"><div><h3 data-t="settings.sizeT">Pointer size</h3><p data-t="settings.size">How big the indicator is.</p></div>
+              <div class="row"><input type="range" id="dot-size" min="4" max="40" step="1" aria-label="Pointer size"><span class="value-pill" id="dot-size-value">12 px</span></div></div>
+            <div class="setting"><div><h3 data-t="settings.colorT">Pointer colour</h3><p data-t="settings.color">The colour while mouse mode is on.</p></div>
+              <div class="row"><input type="color" id="cursor-color" value="#2ecc71" aria-label="Pointer colour"><span class="value-pill" id="cursor-color-value">#2ecc71</span></div></div>
+            <div class="setting block">
+              <div><h3 data-t="settings.statesT">State colours</h3><p data-t="settings.states">Each layer keeps its own colour, so you can tell at a glance what the pointer is doing.</p></div>
+              <div class="colour-row">
+                <label class="colour-cell"><input type="color" data-color="scrollColor"><span data-t="dot.scroll">Scrolling (D)</span></label>
+                <label class="colour-cell"><input type="color" data-color="precisionColor"><span data-t="dot.precision">Precise (S)</span></label>
+                <label class="colour-cell"><input type="color" data-color="turboColor"><span data-t="dot.turbo">Turbo (A)</span></label>
+                <label class="colour-cell"><input type="color" data-color="dragLockColor"><span data-t="dot.drag">Drag lock (V)</span></label>
+                <label class="colour-cell"><input type="color" data-color="autoClickColor"><span data-t="dot.auto">Auto clicking (B)</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="group" id="set-border">
+            <h2 data-t="settings.borderT">Screen border</h2>
+            <div class="setting"><div><h3 data-t="settings.borderT">Screen border</h3><p data-t="settings.border">Thin colored frame around the screen while mouse mode is on.</p></div><label class="switch"><input type="checkbox" data-bind="screenBorder"><span></span></label></div>
+            <div class="setting"><div><h3 data-t="settings.borderLookT">Border look</h3><p data-t="settings.borderLook">Frame draws a clean line, Glow a soft edge, Corners just the four corners, None draws nothing.</p></div>
               <div class="seg" id="border-style">
                 <button data-border="frame" data-t="border.frame">Frame</button>
                 <button data-border="glow" data-t="border.glow">Glow</button>
                 <button data-border="corners" data-t="border.corners">Corners</button>
                 <button data-border="none" data-t="border.none">None</button>
+              </div></div>
+            <div class="setting"><div><h3 data-t="set.borderLine">Colour and thickness</h3></div>
+              <div class="row"><label class="colour-cell"><input type="color" id="border-color" value="#2ecc71"><span data-t="settings.borderColor">Colour</span></label><input type="range" id="border-thickness" min="2" max="12" step="1" aria-label="Border thickness"><span class="value-pill" id="border-thickness-value">3 px</span></div></div>
+          </div>
+
+          <div class="group" id="set-auto">
+            <h2 data-t="settings.autoT">Auto clicker</h2>
+            <div class="setting"><div><h3 data-t="settings.speedT">Speed</h3><p data-t="settings.speed">How many clicks per second while auto click is on.</p></div>
+              <div class="row"><input type="range" id="cps" min="1" max="50" step="1" aria-label="Clicks per second"><span class="value-pill" id="cps-value">10 / s</span></div></div>
+            <div class="setting"><div><h3 data-t="settings.buttonT">Button</h3><p data-t="settings.button">Which mouse button gets clicked.</p></div>
+              <div class="seg" id="auto-button"><button data-button="Left" data-t="settings.left">Left</button><button data-button="Right" data-t="settings.right">Right</button><button data-button="Middle" data-t="settings.middle">Middle</button></div></div>
+          </div>
+
+          <div class="group" id="set-adv">
+            <h2 data-t="settings.advT">Advanced</h2>
+            <div class="setting"><div><h3 data-t="set.file">Settings file</h3><p data-t="settings.adv">Speeds and other fine details live in settings.json.</p></div>
+              <div class="row wrap">
+                <button class="btn" data-cmd="openSettingsFile" type="button"><svg><use href="#i-file"/></svg><span data-t="settings.open">Open settings file</span></button>
+                <button class="btn" data-cmd="reloadSettings" type="button"><svg><use href="#i-refresh"/></svg><span data-t="settings.reload">Reload settings</span></button>
+                <button class="btn" data-cmd="openLogFolder" type="button"><svg><use href="#i-folder"/></svg><span data-t="settings.log">Open log folder</span></button>
+              </div></div>
+            <div class="setting"><div><h3 data-t="about.powerT">Shutdown or restart</h3><p data-t="about.power">Shutdown stops the app completely and your keyboard goes back to normal right away. Restart closes it and starts it again.</p></div>
+              <div class="row wrap">
+                <button class="btn" data-cmd="restartApp" type="button"><svg><use href="#i-restart"/></svg><span data-t="about.restartBtn">Restart</span></button>
+                <button class="btn danger" data-cmd="exitApp" type="button"><svg><use href="#i-power"/></svg><span data-t="about.shutdownBtn">Shutdown</span></button>
+              </div></div>
+          </div>
+
+          <div class="group" id="set-about">
+            <h2 data-t="nav.about">About</h2>
+            <div class="setting about-hero">
+              <div class="row"><img src="logo.png" alt=""><div><h3>KeyboardMouse</h3><p><span id="about-version">v—</span> · <span data-t="about.license">Free and open source (MIT)</span></p></div></div>
+              <div class="row wrap">
+                <button class="btn" data-url="github" type="button"><svg><use href="#i-github"/></svg>GitHub</button>
+                <button class="btn" data-url="issues" type="button" data-t="about.bug">Report a problem</button>
               </div>
-              <label class="colour-cell"><input type="color" id="border-color" value="#2ecc71"><span data-t="settings.borderColor">Colour</span></label>
-              <div class="row" style="gap:10px"><input type="range" id="border-thickness" min="2" max="12" step="1"><span class="value-pill" id="border-thickness-value">3 px</span></div>
+            </div>
+            <div class="setting block">
+              <div class="grid-2">
+                <div>
+                  <h3 data-t="about.privacyT">Your privacy</h3>
+                  <ul class="list">
+                    <li><svg><use href="#i-check"/></svg><span data-t="about.p1">Never records or saves what you type.</span></li>
+                    <li><svg><use href="#i-check"/></svg><span data-t="about.p2">Stays offline unless you turn on update checks (GitHub only).</span></li>
+                    <li><svg><use href="#i-check"/></svg><span data-t="about.p3">All source code is public on GitHub.</span></li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 data-t="about.limitsT">Good to know</h3>
+                  <ul class="list info">
+                    <li><svg><use href="#i-info"/></svg><span data-t="about.l1">Admin windows (e.g. Task Manager) only respond if KeyboardMouse runs as administrator.</span></li>
+                    <li><svg><use href="#i-info"/></svg><span data-t="about.l2">Some games ignore simulated input.</span></li>
+                    <li><svg><use href="#i-info"/></svg><span data-t="about.l3">Works together with a TrackPoint, touchpad or mouse.</span></li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
 
-        </div>
-        <div class="card">
-          <h2 style="margin-bottom:10px" data-t="settings.autoT">Auto clicker</h2>
-          <div class="setting"><div><h3 data-t="settings.speedT">Speed</h3><p data-t="settings.speed">How many clicks per second while auto click is on.</p></div>
-            <div class="row"><input type="range" id="cps" min="1" max="50" step="1"><span class="value-pill" id="cps-value">10 / s</span></div></div>
-          <div class="setting"><div><h3 data-t="settings.buttonT">Button</h3><p data-t="settings.button">Which mouse button gets clicked.</p></div>
-            <div class="seg" id="auto-button"><button data-button="Left" data-t="settings.left">Left</button><button data-button="Right" data-t="settings.right">Right</button><button data-button="Middle" data-t="settings.middle">Middle</button></div></div>
-        </div>
-        <div class="card">
-          <h2 style="margin-bottom:10px" data-t="settings.advT">Advanced</h2>
-          <p class="muted" style="margin-bottom:14px" data-t="settings.adv">Remap any key, change speeds or the toggle key in settings.json, then reload. Most changes apply at once; restart when something only takes effect on a fresh start.</p>
-          <div class="row" style="flex-wrap:wrap; gap:10px">
-            <button class="btn" data-cmd="openSettingsFile" type="button"><svg><use href="#i-file"/></svg><span data-t="settings.open">Open settings file</span></button>
-            <button class="btn" data-cmd="reloadSettings" type="button"><svg><use href="#i-refresh"/></svg><span data-t="settings.reload">Reload settings</span></button>
-            <button class="btn" data-cmd="openLogFolder" type="button"><svg><use href="#i-folder"/></svg><span data-t="settings.log">Open log folder</span></button>
+          <div class="draft-bar" id="draft-bar" hidden>
+            <span data-t="settings.pending">Not applied yet</span>
+            <button class="btn primary" id="apply-settings" type="button" data-t="settings.apply">Apply</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= ABOUT ================= -->
-    <section class="page" id="page-about">
-      <div class="card about-hero">
-        <img src="logo.png" alt="">
-        <div>
-          <h1 style="font-size:26px">KeyboardMouse</h1>
-          <p class="muted"><span id="about-version">v—</span> · <span data-t="about.license">Free and open source (MIT)</span></p>
-          <div class="row" style="margin-top:12px; gap:10px">
-            <button class="btn" data-url="github" type="button"><svg><use href="#i-github"/></svg>GitHub</button>
-            <button class="btn" data-url="issues" type="button" data-t="about.bug">Report a problem</button>
-          </div>
-        </div>
-      </div>
-      <div class="grid-2" style="margin-top:16px">
-        <div class="card">
-          <h2 style="margin-bottom:8px" data-t="about.privacyT">Your privacy</h2>
-          <ul class="list">
-            <li><svg><use href="#i-check"/></svg><span data-t="about.p1">Never records or saves what you type.</span></li>
-            <li><svg><use href="#i-check"/></svg><span data-t="about.p2">Stays offline unless you turn on update checks (GitHub only).</span></li>
-            <li><svg><use href="#i-check"/></svg><span data-t="about.p3">All source code is public on GitHub.</span></li>
-          </ul>
-        </div>
-        <div class="card">
-          <h2 style="margin-bottom:8px" data-t="about.limitsT">Good to know</h2>
-          <ul class="list info">
-            <li><svg><use href="#i-info"/></svg><span data-t="about.l1">Admin windows (e.g. Task Manager) only respond if KeyboardMouse runs as administrator.</span></li>
-            <li><svg><use href="#i-info"/></svg><span data-t="about.l2">Some games ignore simulated input.</span></li>
-            <li><svg><use href="#i-info"/></svg><span data-t="about.l3">Works together with a TrackPoint, touchpad or mouse.</span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="card row between" style="margin-top:16px">
-        <div><h3 data-t="about.powerT">Shutdown or restart</h3><p class="muted" data-t="about.power">Shutdown stops the app completely and your keyboard goes back to normal right away. Restart closes it and starts it again.</p></div>
-        <div class="stack" style="gap:8px">
-          <button class="btn" data-cmd="exitApp" type="button"><svg><use href="#i-power"/></svg><span data-t="about.shutdownBtn">Shutdown</span></button>
-          <button class="btn" data-cmd="restartApp" type="button"><svg><use href="#i-restart"/></svg><span data-t="about.restartBtn">Restart</span></button>
-        </div>
-      </div>
-    </section>
+    <footer class="foot">
+      <span>KeyboardMouse</span><span data-t="foot.mit">MIT licence</span>
+      <button class="link" data-url="github" type="button">GitHub</button>
+      <span class="grow"></span><span data-t="foot.tray">Runs in the system tray</span>
+    </footer>
+   </div>
   </main>
 </div>
+
 <div class="restart-hint" id="restart-hint" role="status" aria-live="polite">
   <p data-t="settings.restartHint">Settings saved. Restart the app so every change is fully applied.</p>
   <button class="btn primary" data-cmd="restartApp" type="button"><svg><use href="#i-restart"/></svg><span data-t="settings.restart">Restart app</span></button>
@@ -938,7 +1496,15 @@ td:first-child { width: 168px; white-space: nowrap; }
 /* ---------------- text ---------------- */
 const T = {
   en: {
-    "nav.home": "Start", "nav.keys": "Keys", "nav.modes": "Power moves", "nav.practice": "Practice", "nav.settings": "Settings", "nav.about": "About",
+    "nav.home": "Overview", "nav.keys": "Keys", "nav.modes": "Power moves", "nav.practice": "Practice", "nav.settings": "Settings", "nav.about": "About",
+    "home.eyebrow": "Keyboard → pointer", "home.seeAll": "See all", "home.lives": "Where it lives",
+    "home.tGrid": "A few letters reach any spot on the screen.", "home.tHint": "Type a label to click a button or link.",
+    "home.tScroll": "Hold it and the move keys scroll.", "home.tAuto": "Clicks for you, again and again.",
+    "sub.board": "Keyboard", "practice.tipsT": "Tips",
+    "set.grid": "Grid & hints", "set.pointer": "Pointer", "set.borderLine": "Colour and thickness", "set.file": "Settings file",
+    "foot.mit": "MIT licence", "foot.tray": "Runs in the system tray",
+    "search.ph": "Search keys and settings", "search.none": "Nothing matches.", "search.page": "Page",
+    "power.menu": "Restart or shut down", "power.note": "Shutdown gives your keyboard back right away.",
     "status.off": "Mouse mode off", "status.offSub": "Tap {key} to start", "status.on": "Mouse mode on", "status.onSub": "Tap {key} to type again",
     "status.auto": "Auto clicking", "status.autoSub": "Press {b} to stop", "status.paused": "Paused", "status.pausedSub": "Click to resume",
     "home.title": "Your keyboard is now your mouse.",
@@ -1207,14 +1773,18 @@ function refreshText() {
   const status = $("#status");
   if (status) status.title = status.textContent.replace(/\s+/g, " ").trim();
   $$(".side-shutdown, .side-restart").forEach(b => { b.title = b.textContent.trim(); });
+  attrText();
 }
 
 /* ---------------- navigation ---------------- */
 function showPage(id) {
+  let anchor = null;
+  if (id === "about") { id = "settings"; anchor = "set-about"; }
   $$("#nav button").forEach(b => { if (b.dataset.page === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
   $("#main").scrollTop = 0;
   save("page", id);
+  if (anchor) setTimeout(() => scrollToSection(anchor), 0);
 }
 
 /* ---------------- status ---------------- */
@@ -2314,10 +2884,124 @@ document.addEventListener("keydown", e => {
 
 if (host) host.addEventListener("message", e => onHost(e.data));
 
+/* ---------------- layout: tabs, sub-tabs, settings sections, power menu, search ---------------- */
+function attrText() {
+  $$("[data-tt]").forEach(el => { el.title = t(el.dataset.tt); el.setAttribute("aria-label", t(el.dataset.tt)); });
+  $$("[data-ph]").forEach(el => { el.placeholder = t(el.dataset.ph); });
+}
+
+/* Overview tiles and links that jump to another tab. */
+$$("[data-go]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.go)));
+
+/* Keys page sub-tabs: Keyboard / Grid keys / Hint characters / Quick reference. */
+function showSub(id) {
+  if (!$(`#keys-sub [data-sub="${id}"]`)) id = "board";
+  $$("#keys-sub [data-sub]").forEach(b => { b.classList.toggle("on", b.dataset.sub === id); b.setAttribute("aria-selected", b.dataset.sub === id); });
+  $$("#page-keys .subpane").forEach(p => p.classList.toggle("on", p.dataset.pane === id));
+  save("keysSub", id);
+}
+$$("#keys-sub [data-sub]").forEach(b => b.addEventListener("click", () => showSub(b.dataset.sub)));
+showSub(load("keysSub", "board"));
+
+/* Settings: the side list scrolls to a group and follows the scroll. */
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const main = $("#main");
+  main.scrollTo({ top: el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 8, behavior: "smooth" });
+  markSection(id);
+}
+function markSection(id) { $$("#set-nav [data-sec]").forEach(b => b.classList.toggle("on", b.dataset.sec === id)); }
+$$("#set-nav [data-sec]").forEach(b => b.addEventListener("click", () => scrollToSection(b.dataset.sec)));
+$("#main").addEventListener("scroll", () => {
+  if (!$("#page-settings").classList.contains("active")) return;
+  const top = $("#main").getBoundingClientRect().top + 90;
+  let current = "set-general";
+  $$("#page-settings .group").forEach(g => { if (g.getBoundingClientRect().top <= top) current = g.id; });
+  const main = $("#main");
+  if (main.scrollTop + main.clientHeight >= main.scrollHeight - 4) current = "set-about";
+  markSection(current);
+}, { passive: true });
+
+/* Power menu in the top bar. */
+{
+  const btn = $("#power-btn"), menu = $("#power-menu");
+  const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", String(!menu.hidden)); });
+  menu.addEventListener("click", e => { if (e.target.closest("button")) close(); });
+  document.addEventListener("click", e => { if (!e.target.closest(".power")) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+}
+
+/* Search: pages, settings, power moves and every action's key. */
+{
+  const input = $("#search-input"), box = $("#search-results");
+  let hits = [], cursor = 0;
+  const pageName = { home: "nav.home", keys: "nav.keys", modes: "nav.modes", practice: "nav.practice", settings: "nav.settings" };
+  function index() {
+    const items = Object.entries(pageName).map(([page, k]) => ({ text: t(k), where: t("search.page"), go: () => showPage(page) }));
+    $$("#page-settings .setting h3, #page-settings .group > h2").forEach(h => {
+      const group = h.closest(".group");
+      items.push({ text: h.textContent.trim(), where: t("nav.settings"), go: () => { showPage("settings"); requestAnimationFrame(() => flash(h.closest(".setting") || group, group.id)); } });
+    });
+    $$("#page-modes .mode h2, #page-modes .moves th").forEach(h => {
+      items.push({ text: h.textContent.trim(), where: t("nav.modes"), go: () => { showPage("modes"); requestAnimationFrame(() => flash(h.closest(".mode, tr"))); } });
+    });
+    if (typeof ACTIONS !== "undefined") ACTIONS.forEach(a => {
+      const key = bindingValue(a.id);
+      items.push({ text: a.en[0], where: key ? label(key) : t("keys.noKey"), go: () => {
+        showPage("keys"); showSub("board");
+        if (key && typeof select === "function") { pinned = true; select(key); }
+      } });
+    });
+    $$("#keys-sub [data-sub]").forEach(b => items.push({ text: b.textContent.trim(), where: t("nav.keys"), go: () => { showPage("keys"); showSub(b.dataset.sub); } }));
+    return items;
+  }
+  function flash(el, sectionId) {
+    if (!el) return;
+    if (sectionId) markSection(sectionId);
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.remove("found"); void el.offsetWidth; el.classList.add("found");
+  }
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { box.hidden = true; return; }
+    const seen = new Set();
+    hits = index().filter(i => i.text.toLowerCase().includes(q) && !seen.has(i.text + i.where) && seen.add(i.text + i.where))
+      .sort((a, b) => a.text.toLowerCase().indexOf(q) - b.text.toLowerCase().indexOf(q)).slice(0, 12);
+    cursor = 0;
+    box.innerHTML = hits.length
+      ? hits.map((h, i) => `<button type="button" role="option" data-i="${i}" class="${i === 0 ? "on" : ""}">${esc(h.text)}<small>${esc(h.where)}</small></button>`).join("")
+      : `<div class="none">${esc(t("search.none"))}</div>`;
+    box.hidden = false;
+  }
+  function pick(i) { const h = hits[i]; if (!h) return; input.value = ""; box.hidden = true; input.blur(); h.go(); }
+  input.addEventListener("input", render);
+  input.addEventListener("focus", render);
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!hits.length) return;
+      cursor = (cursor + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      $$("button", box).forEach((b, i) => b.classList.toggle("on", i === cursor));
+    } else if (e.key === "Enter") { e.preventDefault(); pick(cursor); }
+    else if (e.key === "Escape") { input.value = ""; box.hidden = true; input.blur(); }
+    e.stopPropagation();
+  });
+  box.addEventListener("mousedown", e => { const b = e.target.closest("button[data-i]"); if (b) { e.preventDefault(); pick(Number(b.dataset.i)); } });
+  input.addEventListener("blur", () => setTimeout(() => { box.hidden = true; }, 120));
+  document.addEventListener("keydown", e => {
+    if (e.key !== "/" || e.ctrlKey || e.altKey || e.metaKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (/INPUT|SELECT|TEXTAREA/.test(tag) || !$("#capture-banner").hidden) return;
+    e.preventDefault(); input.focus();
+  });
+}
+
 applyText();
 {
   const fromHash = location.hash.slice(1);
-  const pages = $$(".page").map(p => p.id.slice(5));
+  const pages = [...$$(".page").map(p => p.id.slice(5)), "about"];
   showPage(pages.includes(fromHash) ? fromHash : pages.includes(load("page", "home")) ? load("page", "home") : "home");
 }
 heroDemo(); gridDemo(); hintDemo(); scrollDemo(); autoDemo();

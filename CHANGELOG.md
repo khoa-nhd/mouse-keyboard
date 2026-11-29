@@ -3,6 +3,24 @@
 All notable changes to KeyboardMouse are listed here. Format based on
 [Keep a Changelog](https://keepachangelog.com).
 
+## [1.10.0] - 2026-11-29
+
+### Changed
+- **New look for the guide window.** A black-and-white design with hairline
+  rules, light and dark modes that follow Windows, and monospace labels.
+- **New layout.** The side bar is gone: a top bar holds the status, a search
+  box and a power menu (Restart, Check for updates, Shutdown), with tabs for
+  Overview, Keys, Power moves, Practice and Settings underneath.
+  - Keys: the keyboard spans the page and the key details stay on the right.
+    Grid keys, Hint characters and Quick reference have their own sub-tabs.
+  - Power moves: the smaller moves are one table instead of six cards.
+  - Settings: grouped into General, Grid & hints, Pointer, Screen border,
+    Auto clicker, Advanced and About, with a list on the left to jump between
+    them. About moved here from its own page.
+- **Search** (press `/`): finds pages, settings, power moves and every action
+  with the key it is on.
+- The logo and app icon are now grey to match.
+
 ## [1.9.6] - 2026-11-29
 
 ### Fixed
