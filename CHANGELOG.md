@@ -3,6 +3,14 @@
 All notable changes to KeyboardMouse are listed here. Format based on
 [Keep a Changelog](https://keepachangelog.com).
 
+## [1.10.1] - 2026-11-29
+
+### Fixed
+- Overview: the I J K L keys sit in the middle of the glowing triangle, with
+  a lighter outline instead of a heavy black ring.
+- Keys: after scrolling, the layout note under the key details no longer
+  slides over the action picker. The whole side column now stays in place.
+
 ## [1.10.0] - 2026-11-29
 
 ### Changed
