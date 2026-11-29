@@ -323,9 +323,9 @@ public sealed class TrayApp : ApplicationContext
         }
     }
 
-    private void CompleteCapture(string id, PhysicalKey key)
+    private void CompleteCapture(string id, PhysicalKey key, bool swap = true)
     {
-        if (!KeyBindingCatalog.TryAssign(_settings, id, key.ToString(), out string? swappedId))
+        if (!KeyBindingCatalog.TryAssign(_settings, id, key.ToString(), out string? swappedId, swap))
         {
             _guide?.PostCaptureResult(id, cancelled: false, ok: false, error: "invalid",
                 key: null, swappedId: null, swappedKey: null);
@@ -544,13 +544,15 @@ public sealed class TrayApp : ApplicationContext
 
             case "assignKey":
                 // The Keys page: a key on the keyboard was given an action.
+                // Dragging swaps; picking from the list sends the key's old
+                // action to "No key" (noSwap).
                 var assignId = command.GetString("id");
                 if (assignId is not null &&
                     KeyBindingCatalog.TryGet(assignId, out _) &&
                     KeyBindingCatalog.TryParseBindingKey(command.GetString("key"), out var assignKey))
                 {
                     CancelCaptureInternal();
-                    CompleteCapture(assignId, assignKey);
+                    CompleteCapture(assignId, assignKey, swap: !command.GetBool("noSwap"));
                 }
                 break;
 

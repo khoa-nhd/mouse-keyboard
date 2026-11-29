@@ -1586,7 +1586,7 @@ const T = {
     "toast.bindingReset": "Key reset", "toast.bindingUnbound": "Key unbound", "toast.allReset": "All keys reset", "toast.hintSaved": "Hint characters saved", "toast.hintInvalid": "Use at least two different supported characters",
     "perSec": "{n} / s",
     "keymap.title": "Keymap", "keymap.lead": "Every key that runs in mouse mode can be changed. Click a key, then press the replacement.",
-    "keymap.search": "Search keys or actions", "keymap.resetAll": "Reset all", "keymap.confirmReset": "Click again to reset", "keymap.change": "Change", "keymap.reset": "Reset", "keymap.unbind": "Unbind", "keymap.unbound": "Unbound", "keymap.listening": "Press a key for {action}", "keymap.listeningSub": "Esc cancels. Modifier-only presses are ignored.", "keymap.cancel": "Cancel", "keymap.swapped": "{action} is now {key}. {other} took {old}.", "keymap.bound": "{action} is now {key}.", "keymap.captureCancelled": "Key change cancelled", "keymap.fixed": "Fixed", "keymap.fixedLead": "Esc and Backspace stay fixed; grid mode also reserves Space, Enter and Tab.", "keymap.gridT": "Grid keys", "keymap.gridLead": "Every cell prints three keys: block, column, row. The Grid key is never used in a code, so it always closes the grid. A big screen borrows a few more keys (Q W E R ...) so no cell is lost.", "keymap.gridMode": "In grid mode: a full code only moves the pointer to the cell and closes the grid, so the click is your own {k:leftClick}; Space or Enter inside the grid click straight away, Tab moves and closes, the Next monitor key ({k:nextMonitor}) switches monitor, Backspace erases a letter, the Grid key closes, Esc cancels.", "keymap.gridCol": "Grid key {n}", "keymap.gridColDesc": "One of the keys the cell codes are written with.", "keymap.hintT": "Hint characters", "keymap.hintLead": "Letters, digits and punctuation the hint labels can use. At least two different characters.", "keymap.hintSave": "Save", "keymap.hintPreview": "Preview", "keymap.hintInvalid": "Use at least two different supported characters.", "keymap.group.toggle": "Mouse mode", "keymap.group.move": "Move", "keymap.group.layer": "Hold layers", "keymap.group.click": "Clicks", "keymap.group.nav": "Back / forward", "keymap.group.jump": "Jump & modes", "keymap.group.edit": "Edit", "keymap.group.grid": "Grid keys",
+    "keymap.search": "Search keys or actions", "keymap.resetAll": "Reset all", "keymap.confirmReset": "Click again to reset", "keymap.change": "Change", "keymap.reset": "Reset", "keymap.unbind": "Unbind", "keymap.unbound": "Unbound", "keymap.listening": "Press a key for {action}", "keymap.listeningSub": "Esc cancels. Modifier-only presses are ignored.", "keymap.cancel": "Cancel", "keymap.displaced": "{action} is now on {key}. {other} has no key.", "keymap.swapped": "{action} is now {key}. {other} took {old}.", "keymap.bound": "{action} is now {key}.", "keymap.captureCancelled": "Key change cancelled", "keymap.fixed": "Fixed", "keymap.fixedLead": "Esc and Backspace stay fixed; grid mode also reserves Space, Enter and Tab.", "keymap.gridT": "Grid keys", "keymap.gridLead": "Every cell prints three keys: block, column, row. The Grid key is never used in a code, so it always closes the grid. A big screen borrows a few more keys (Q W E R ...) so no cell is lost.", "keymap.gridMode": "In grid mode: a full code only moves the pointer to the cell and closes the grid, so the click is your own {k:leftClick}; Space or Enter inside the grid click straight away, Tab moves and closes, the Next monitor key ({k:nextMonitor}) switches monitor, Backspace erases a letter, the Grid key closes, Esc cancels.", "keymap.gridCol": "Grid key {n}", "keymap.gridColDesc": "One of the keys the cell codes are written with.", "keymap.hintT": "Hint characters", "keymap.hintLead": "Letters, digits and punctuation the hint labels can use. At least two different characters.", "keymap.hintSave": "Save", "keymap.hintPreview": "Preview", "keymap.hintInvalid": "Use at least two different supported characters.", "keymap.group.toggle": "Mouse mode", "keymap.group.move": "Move", "keymap.group.layer": "Hold layers", "keymap.group.click": "Clicks", "keymap.group.nav": "Back / forward", "keymap.group.jump": "Jump & modes", "keymap.group.edit": "Edit", "keymap.group.grid": "Grid keys",
     "modes.grid": "Press {k:grid} and a 3 x 3 grid covers the screen, one key printed in each cell. Press the key of the cell you want: the pointer jumps to its centre and that cell becomes the next, smaller 3 x 3 grid. After the last level the pointer stays there and the grid closes. It never clicks for you — the click is your own {k:leftClick}. Prefer one big grid of small cells? Set Grid style to Grid in Settings.",
     "modes.grid1": "<kbd>{rg:0}</kbd> <kbd>{rg:1}</kbd> <kbd>{rg:2}</kbd> · <kbd>{rg:3}</kbd> <kbd>{rg:4}</kbd> <kbd>{rg:5}</kbd> · <kbd>{rg:6}</kbd> <kbd>{rg:7}</kbd> <kbd>{rg:8}</kbd> — the nine cells, top row to bottom row",
     "modes.grid2": "Three keys reach any spot — <kbd>{rg:2}</kbd><kbd>{rg:3}</kbd><kbd>{rg:4}</kbd> is the top-right cell, then its middle-left, then its centre",
@@ -2067,17 +2067,17 @@ function renderGridStyle() {
 }
 
 function actionName(id) {
-  if (id.startsWith("rgrid")) return t("keymap.rgridCell", { n: Number(id.slice(5)) + 1 });
-  if (id.startsWith("grid")) return t("keymap.gridCol", { n: Number(id.slice(4)) + 1 });
+  if (/^rgrid\d+$/.test(id)) return t("keymap.rgridCell", { n: Number(id.slice(5)) + 1 });
+  if (/^grid\d+$/.test(id)) return t("keymap.gridCol", { n: Number(id.slice(4)) + 1 });
   const a = ACTIONS.find(x => x.id === id);
   return a ? a.en[0] : id;
 }
 function actionDesc(id) {
-  if (id.startsWith("rgrid")) {
+  if (/^rgrid\d+$/.test(id)) {
     const n = Number(id.slice(5));
     return t("keymap.rgridCellDesc", { n: n + 1, row: Math.floor(n / 3) + 1, col: (n % 3) + 1 });
   }
-  if (id.startsWith("grid")) return t("keymap.gridColDesc");
+  if (/^grid\d+$/.test(id)) return t("keymap.gridColDesc");
   const a = ACTIONS.find(x => x.id === id);
   return a ? fill(esc(a.en[1])) : "";
 }
@@ -2581,7 +2581,9 @@ function onHost(msg) {
       }
       const action = actionName(c.id);
       const keyLabel = label(c.key);
-      if (c.swappedId) {
+      if (c.swappedId && !c.swappedKey) {
+        toast(t("keymap.displaced", { action, key: keyLabel, other: actionName(c.swappedId) }));
+      } else if (c.swappedId) {
         toast(t("keymap.swapped", { action, key: keyLabel, other: actionName(c.swappedId), old: label(c.swappedKey) }));
       } else {
         toast(t("keymap.bound", { action, key: keyLabel }));
@@ -2811,7 +2813,8 @@ $("#detail").addEventListener("change", e => {
   const key = sel.dataset.keyName;
   const current = bindings().get(key);
   if (!sel.value) { if (current) send({ cmd: "unbindBinding", id: current.id }); }
-  else send({ cmd: "assignKey", id: sel.value, key });
+  // Picking from the list: the key's old action goes to No key (no swap).
+  else send({ cmd: "assignKey", id: sel.value, key, noSwap: true });
 });
 // A click outside the keyboard and the editor lets hovering preview again.
 document.addEventListener("click", e => {

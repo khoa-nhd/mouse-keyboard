@@ -121,6 +121,30 @@ public class KeyBindingCatalogTests
     }
 
     [Fact]
+    public void TryAssign_WithoutSwap_OldActionLosesItsKey()
+    {
+        var settings = new Settings();
+        settings.Normalize();
+
+        Assert.True(KeyBindingCatalog.TryAssign(settings, "up", "J", out var swapped, swap: false));
+        Assert.Equal("J", settings.Keys.Up);
+        Assert.Equal(string.Empty, settings.Keys.Left);
+        Assert.Equal("left", swapped);
+    }
+
+    [Fact]
+    public void TryAssign_WithoutSwap_MouseModeKeepsAKey()
+    {
+        var settings = new Settings();
+        settings.Normalize();
+
+        Assert.True(KeyBindingCatalog.TryAssign(settings, "up", "CapsLock", out var swapped, swap: false));
+        Assert.Equal("CapsLock", settings.Keys.Up);
+        Assert.Equal("I", settings.Activation.ToggleKey);
+        Assert.Equal("toggle", swapped);
+    }
+
+    [Fact]
     public void TryAssign_GridPoolIsIndependent()
     {
         var settings = new Settings();

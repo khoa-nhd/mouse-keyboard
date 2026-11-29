@@ -9,6 +9,18 @@ All notable changes to KeyboardMouse are listed here. Format based on
 - The MIT licence: the LICENSE file is gone, and the guide window no longer
   mentions a licence in the About page or the footer.
 
+## [1.10.3] - 2026-11-29
+
+### Changed
+- Keys: picking an action for a key from the list no longer swaps keys. The
+  action that was on that key goes straight to **No key**, and the picked
+  action's old key becomes empty. Dragging a key onto another key still swaps.
+  Mouse mode always keeps a key, so it still swaps.
+
+### Fixed
+- The Grid action was called "Grid key 1" in messages and showed the grid
+  key description in the No key list.
+
 ## [1.10.2] - 2026-11-29
 
 ### Changed

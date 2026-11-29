@@ -170,7 +170,8 @@ public static class KeyBindingCatalog
         Settings settings,
         string? id,
         string? keyName,
-        out string? swappedId)
+        out string? swappedId,
+        bool swap = true)
     {
         swappedId = null;
         if (!TryGet(id, out var definition) ||
@@ -196,8 +197,10 @@ public static class KeyBindingCatalog
             {
                 // The other action receives the key the edited action had. An
                 // empty previous value therefore unbinds it, which is the
-                // honest result of swapping with an unbound row.
-                Set(settings, other, IsUnbound(previous) ? string.Empty : previous);
+                // honest result of swapping with an unbound row. Without a
+                // swap it loses its key, except Mouse mode, which always needs one.
+                bool keep = swap || other.Id == ToggleId;
+                Set(settings, other, keep && !IsUnbound(previous) ? previous : string.Empty);
                 swappedId = other.Id;
                 break;
             }
