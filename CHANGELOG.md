@@ -3,6 +3,12 @@
 All notable changes to KeyboardMouse are listed here. Format based on
 [Keep a Changelog](https://keepachangelog.com).
 
+## [1.10.3] - 2026-11-29
+
+### Removed
+- The MIT licence: the LICENSE file is gone, and the guide window no longer
+  mentions a licence in the About page or the footer.
+
 ## [1.10.2] - 2026-11-29
 
 ### Changed

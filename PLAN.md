@@ -182,7 +182,6 @@ Shared state lives in `AppState`, guarded by a single `lock`; reads are short sn
 mouseArrow/
 ├── PLAN.md
 ├── README.md
-├── LICENSE
 ├── KeyboardMouse.sln
 ├── src/KeyboardMouse/
 │   ├── KeyboardMouse.csproj
@@ -530,7 +529,7 @@ Each phase ends with a working, usable program.
 - **Done when:** every key and speed can be changed in `settings.json` and reloaded live.
 
 ### Phase 9 — Distribution
-- README (GIF demo, keymap, SmartScreen note), MIT LICENSE, PRIVACY note, CHANGELOG.
+- README (GIF demo, keymap, SmartScreen note), PRIVACY note, CHANGELOG.
 - GitHub Actions: on tag `v*` → test → `dotnet publish` single-file self-contained → zip → release.
 - Optional: Inno Setup per-user installer, winget manifest, code signing.
 
