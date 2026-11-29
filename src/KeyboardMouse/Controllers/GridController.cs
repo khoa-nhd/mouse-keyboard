@@ -36,7 +36,7 @@ namespace KeyboardMouse.Controllers;
 /// (Space or Enter inside the grid still click straight away). Tab moves without
 /// clicking too, the next monitor key
 /// (keys.nextMonitor, N by default) switches monitors, Backspace takes a
-/// character back, Ctrl + the grid key closes keeping the position, and Esc
+/// character back, the grid key closes keeping the position, and Esc
 /// cancels and restores the original pointer.
 /// </summary>
 public sealed class GridController : IModeController
@@ -203,8 +203,9 @@ public sealed class GridController : IModeController
             return HandleResult.Swallow;
         }
 
-        // The grid key is one of the cell characters, so closing needs Ctrl.
-        if (keyEvent.Key == _gridKey && modifiers.Ctrl)
+        // The grid key never writes a code, so it closes the grid on its own
+        // (Ctrl + the grid key still works too).
+        if (_gridKey != PhysicalKey.None && keyEvent.Key == _gridKey)
         {
             Close(restore: false);
             return HandleResult.Swallow;
@@ -599,26 +600,26 @@ public sealed class GridController : IModeController
     ];
 
     /// <summary>
-    /// The configured grid keys (blank slots skipped), followed by as many
-    /// extra keys as the lattice needs. Extras never take the Grid or Next
-    /// monitor key, so those keep working.
+    /// The configured grid keys (blank slots and the Grid key skipped),
+    /// followed by as many extra keys as the lattice needs. The Grid key never
+    /// writes a code, so pressing it always closes the grid; extras never take
+    /// the Grid or Next monitor key either.
     /// </summary>
     private void BuildCodeKeys(int needed)
     {
         var keys = new List<PhysicalKey>();
         var labels = new List<string>();
+        var grid = ResolveControl(_keys.Grid, PhysicalKey.G);
+        var monitor = ResolveControl(_keys.NextMonitor, PhysicalKey.N);
 
         for (int i = 0; i < _keyChars.Length; i++)
         {
-            if (_keyChars[i] != PhysicalKey.None)
+            if (_keyChars[i] != PhysicalKey.None && _keyChars[i] != grid)
             {
                 keys.Add(_keyChars[i]);
                 labels.Add(_keyLabels[i]);
             }
         }
-
-        var grid = ResolveControl(_keys.Grid, PhysicalKey.G);
-        var monitor = ResolveControl(_keys.NextMonitor, PhysicalKey.N);
 
         foreach (var extra in ExtraCodeKeys)
         {

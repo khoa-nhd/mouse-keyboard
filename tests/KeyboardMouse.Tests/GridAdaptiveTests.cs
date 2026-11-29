@@ -62,13 +62,14 @@ public class GridAdaptiveTests
         var h = OpenGridOn(3840, 2160);
         var state = Assert.IsType<GridOverlayState>(h.Grid.State);
 
-        // 56 x 32 cells need 14 keys: the ten configured plus Q W E R. The
+        // 56 x 32 cells need 14 keys: the nine configured ones that are not the
+        // Grid key, plus Q W E R T. The
         // lattice is cut into 4 x 3 blocks of at most 14 x 14 cells.
         Assert.Equal(56 * 32, state.Labels.Count);
         Assert.All(state.Labels, label => Assert.Equal(3, label.Length));
         Assert.Equal(4, state.BlocksAcross);
         Assert.Equal(3, state.BlocksDown);
-        Assert.Equal("ARK", state.Labels[(7 * state.Columns) + 13]);
+        Assert.Equal("ATL", state.Labels[(7 * state.Columns) + 13]);
         Assert.Equal(state.Columns * state.Rows, state.Labels.Distinct().Count());
     }
 
@@ -101,7 +102,7 @@ public class GridAdaptiveTests
         var h = OpenGridOn(3840, 2160);
 
         // Column 13, row 7 out of 56 x 32.
-        foreach (var key in new[] { PhysicalKey.A, PhysicalKey.R, PhysicalKey.K })
+        foreach (var key in new[] { PhysicalKey.A, PhysicalKey.T, PhysicalKey.L })
         {
             h.Down(key);
             h.Up(key);

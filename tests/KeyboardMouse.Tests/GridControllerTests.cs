@@ -7,8 +7,9 @@ namespace KeyboardMouse.Tests;
 /// <summary>
 /// Grid mode is one flat grid whose cells each show a three-character code from
 /// the moment it opens: block, column in the block, row in the block. On the
-/// 28 x 18 default the blocks are 3 x 2: columns 0-8, 9-17, 18-27 and rows
-/// 0-8, 9-17, named A S D (top) and F G H (bottom).
+/// 28 x 18 default the Grid key (G) never writes a code, so nine keys are
+/// left and the blocks are 4 x 2: columns 0-6, 7-13, 14-20, 21-27 and rows
+/// 0-8, 9-17, named A S D F (top) and H J K L (bottom).
 /// </summary>
 public class GridControllerTests
 {
@@ -65,17 +66,18 @@ public class GridControllerTests
         Assert.Equal(28 * 18, state.Labels.Count);
         Assert.All(state.Labels, label => Assert.Equal(3, label.Length));
         Assert.Equal(state.Labels.Count, state.Labels.Distinct().Count());
-        Assert.Equal(3, state.BlocksAcross);
+        Assert.Equal(4, state.BlocksAcross);
         Assert.Equal(2, state.BlocksDown);
+        Assert.DoesNotContain(state.Labels, label => label.Contains('G'));
 
         // Every code is readable before typing: block, column, row.
         Assert.Equal("AAA", state.Labels[0]);
         Assert.Equal("ASA", state.Labels[1]);
-        Assert.Equal("AGA", state.Labels[4]);
+        Assert.Equal("AHA", state.Labels[4]);
         Assert.Equal("AAS", state.Labels[28]);
-        Assert.Equal("AGS", state.Labels[(1 * 28) + 4]);
-        Assert.Equal("SAA", state.Labels[9]);
-        Assert.Equal("FAA", state.Labels[9 * 28]);
+        Assert.Equal("AHS", state.Labels[(1 * 28) + 4]);
+        Assert.Equal("SDA", state.Labels[9]);
+        Assert.Equal("HAA", state.Labels[9 * 28]);
 
         Assert.Equal(string.Empty, state.Typed);
         Assert.Equal(-1, state.Highlight);
@@ -110,8 +112,8 @@ public class GridControllerTests
     {
         var h = OpenGrid();
 
-        // Column 13, row 7: block S (columns 9-17), column 4 of it, row 7 (K).
-        Type(h, "SGK");
+        // Column 13, row 7: block S (columns 7-13), column 6 of it (K), row 7 (L).
+        Type(h, "SKL");
 
         Assert.False(h.Grid.Visible);
         Assert.Equal(["move:925,450"], h.Mouse.Calls);
@@ -121,7 +123,7 @@ public class GridControllerTests
     public void SpaceAfterACompleteCodeClicksThroughMouseMode()
     {
         var h = OpenGrid();
-        Type(h, "SGK");
+        Type(h, "SKL");
 
         // The grid is closed, so Space is mouse mode's own left click.
         Press(h, PhysicalKey.Space);
@@ -136,8 +138,8 @@ public class GridControllerTests
         {
             ("AAA", new Point(34, 30)),
             ("ASA", new Point(102, 30)),
-            ("SGK", new Point(925, 450)),
-            ("HHJ", new Point(1611, 930))
+            ("SKL", new Point(925, 450)),
+            ("LDK", new Point(1611, 930))
         })
         {
             var h = OpenGrid();
@@ -172,7 +174,7 @@ public class GridControllerTests
         Type(h, "A");
         int shows = h.Grid.ShowCount;
 
-        // Block A is nine columns wide, so the tenth key has no column there.
+        // Block A is seven columns wide, so the ninth key has no column there.
         Press(h, PhysicalKey.Semicolon);
 
         Assert.Equal(shows, h.Grid.ShowCount);
@@ -216,7 +218,7 @@ public class GridControllerTests
     public void TabWhileTyping_MovesWithoutClicking()
     {
         var h = OpenGrid();
-        Type(h, "SG");
+        Type(h, "SK");
 
         Press(h, PhysicalKey.Tab);
 
@@ -240,10 +242,10 @@ public class GridControllerTests
     public void ShiftOnTheLastCharacter_StillOnlyMoves()
     {
         var h = OpenGrid();
-        Type(h, "SG");
+        Type(h, "SK");
         Assert.False(h.Down(PhysicalKey.LeftShift));
 
-        Press(h, PhysicalKey.K);
+        Press(h, PhysicalKey.L);
 
         Assert.False(h.Grid.Visible);
         Assert.Equal(["move:925,450"], h.Mouse.Calls);
@@ -288,6 +290,18 @@ public class GridControllerTests
 
         h.Up(PhysicalKey.G);
         h.Up(PhysicalKey.LeftCtrl);
+    }
+
+    [Fact]
+    public void GridKeyAlone_ClosesKeepingThePosition()
+    {
+        var h = OpenGrid();
+        Type(h, "SF");
+
+        Press(h, PhysicalKey.G);
+
+        Assert.False(h.Grid.Visible);
+        Assert.Empty(h.Mouse.Calls);
     }
 
     [Fact]
@@ -351,8 +365,8 @@ public class GridControllerTests
         Assert.Equal(10, state.Columns);
         Assert.Equal(10, state.Rows);
         Assert.Equal(100, state.Labels.Count);
-        // Ten keys cover 10 x 10 cells with a single block.
-        Assert.Equal(1, state.BlocksAcross * state.BlocksDown);
+        // Nine keys (G is the Grid key) cover 10 x 10 cells in 2 x 2 blocks.
+        Assert.Equal(4, state.BlocksAcross * state.BlocksDown);
         Assert.Equal("AAS", state.Labels[10]);
 
         Type(h, "AAS");

@@ -266,22 +266,21 @@ monitor · Esc = cancel and restore the pointer.
 
 ```
 One grid   small cells that keep their size on any screen, each with its
-           full four-key code: AAAA  AGAS  SFAK  ...
+           full three-key code: AAA  AHS  SKL  ...
 ```
 
 The overlay draws a single grid of small cells and writes every cell's complete
-four-key code in it from the start, so a target is readable before typing and
-nothing appears a level at a time. A code is column band, column, row band, row
-over the ten `grid.keys`, so typing narrows in steps: the first key lights a
-band of columns, the second a single column, the third a band of rows, the
-fourth moves the pointer to the centre of the cell and closes the grid (`SFAK` is
-column 13, row 7). Cells that stop matching fade out and there is never a second
+three-key code in it from the start, so a target is readable before typing and
+nothing appears a level at a time. A code is block, column in the block, row in
+the block, so typing narrows in steps: the first key lights a block, the second
+a single column of it, the third moves the pointer to the centre of the cell and
+closes the grid (`SKL` is column 13, row 7). Cells that stop matching fade out and there is never a second
 grid. Grid mode never clicks on its own: a finished code only parks the pointer,
 so the click is your own Space and a mistyped last key cannot fire one.
 
 Tab = move there and close without clicking · Space or Enter pressed while the
 grid is open = click right away · Backspace = erase one letter · N (the Next
-monitor key) = next monitor · Ctrl + G = close without moving · Esc = cancel and
+monitor key) = next monitor · G (the Grid key) = close without moving · Esc = cancel and
 restore the pointer. After the grid closes, Space clicks where the pointer landed
 and F right-clicks.
 
@@ -292,8 +291,9 @@ monitor is divided into more cells instead of wider ones. Turning it off uses
 `grid.columns` (default 28) and `grid.rows` (default 18) exactly.
 Every axis tops out at 100, because two characters of the code reach 100 cells.
 
-`grid.keys` (default `A S D F G H J K L Semicolon`) is the ten keys every code
-is made of; clearing one makes the cells that need it unreachable.
+`grid.keys` (default `A S D F G H J K L Semicolon`) is the keys every code is
+made of; clearing one makes the cells that need it unreachable. The Grid key is
+always left out of the codes, so pressing it closes the grid.
 
 ### Hint mode (H)
 

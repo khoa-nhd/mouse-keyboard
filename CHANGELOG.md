@@ -3,6 +3,14 @@
 All notable changes to KeyboardMouse are listed here. Format based on
 [Keep a Changelog](https://keepachangelog.com).
 
+## [1.9.6] - 2026-11-29
+
+### Fixed
+- **G could not close the grid.** G was one of the letters in the cell codes,
+  so closing took Ctrl + G. The Grid key is now never used in a code, so
+  pressing it alone closes the grid (Ctrl + G still works). The codes are
+  written with the other keys, and more keys are borrowed when needed.
+
 ## [1.9.5] - 2026-11-27
 
 ### Changed
